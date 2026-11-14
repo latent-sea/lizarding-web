@@ -6,8 +6,8 @@
 // It always rings when set, even to an equal value: an array or an object
 // may have been changed in place.
 
-import { Bound } from "./bound.js?v=463ccde34b8c";
-import { Reads } from "./reads.js?v=463ccde34b8c";
+import { Bound } from "./bound.js?v=af5995c817ab";
+import { Reads } from "./reads.js?v=af5995c817ab";
 
 export class Value extends Bound {
   constructor(bell, initial) {

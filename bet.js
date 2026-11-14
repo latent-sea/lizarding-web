@@ -6,13 +6,13 @@
 // tried again, on whichever card is open then. Accepted, the pop-up closes.
 // There is no taking a bet back.
 
-import { Controller, Phrase, Ui } from "./gd_chime/gd_chime.js?v=463ccde34b8c";
-import { ANSWERED, BOOK } from "./wire.js?v=463ccde34b8c";
-import { POINTS, SHARES, countdownSaid, oddsSaid, ordinal, placeReturns, shareOf, threeFigures, winReturns } from "./rules.js?v=463ccde34b8c";
-import { countdown } from "./nav.js?v=463ccde34b8c";
-import { credits, nameSaid, runnersOf, square } from "./parts.js?v=463ccde34b8c";
-import { OPENS_BET } from "./card.js?v=463ccde34b8c";
-import { LOST } from "./connection.js?v=463ccde34b8c";
+import { Controller, Phrase, Ui } from "./gd_chime/gd_chime.js?v=af5995c817ab";
+import { ANSWERED, BOOK } from "./wire.js?v=af5995c817ab";
+import { LEAST_STAKE, POINTS, SHARES, countdownSaid, ordinal, placeReturns, shareOf, winReturns } from "./rules.js?v=af5995c817ab";
+import { countdown } from "./nav.js?v=af5995c817ab";
+import { credits, nameSaid, runnersOf, square } from "./parts.js?v=af5995c817ab";
+import { OPENS_BET } from "./card.js?v=af5995c817ab";
+import { LOST } from "./connection.js?v=af5995c817ab";
 
 /** How long a bet whose answer was lost waits for the game to be back, to see whether it went through. */
 export const LOST_WAIT_MS = 30_000;
@@ -76,6 +76,8 @@ export class Betting extends Controller {
     const lizard = this.lizard.read();
     if (!card.runners.some((r) => r.lizard === lizard)) return Phrase.with("Lizard %d is not running in race %d", [lizard ?? 0, card.race]);
     if (!bets.length || bets.some((bet) => !/^\d+$/.test(bet.stake) || Number(bet.stake) <= 0)) return Phrase.of("The stake is a whole number of credits");
+    // in the phone's words (hardening S13: the server refuses under 10)
+    if (bets.some((bet) => Number(bet.stake) < LEAST_STAKE)) return Phrase.with("The least stake is %s", [credits(LEAST_STAKE)]);
     const balance = this.play.game.read().balance;
     if (bets.reduce((sum, bet) => sum + Number(bet.stake), 0) > balance) return Phrase.with("The stake is more than the balance of %s", [credits(balance)]);
     return null;
@@ -180,17 +182,17 @@ export function describeBetPopUp(ui, play, betting) {
     const row = ui.bound(() => (play.game.read() ? runnersOf(play).find((r) => r.lizard === betting.lizard.read()) ?? null : null));
     const stakeOf = (book) => betting.stakes.map((s) => s[book]);
     const typed = ui.bound(() => betting.stakes.read()[betting.book.read()]);
-    // what a stake returns: for the stake typed, or for 1 before there is one
-    const stake = ui.bound(() => { const s = typed.read().trim(); return /^\d+$/.test(s) && Number(s) > 0 ? Number(s) : null; });
+    // what a stake returns: for the stake typed, or for the least stake (10) before there is one
+    const stake = ui.bound(() => { const s = typed.read().trim(); return /^\d+$/.test(s) && Number(s) > 0 ? Number(s) : LEAST_STAKE; });
     const returns = ui.bound(() => {
       const r = row.read();
       if (!r) return [];
       const s = stake.read();
-      if (betting.book.read() === "win") return [{ key: "win", place: Phrase.of("If it wins"), pays: s ? credits(winReturns(s, r.odds)) : Phrase.with("%s for 1", [oddsSaid(r.odds)]) }];
+      if (betting.book.read() === "win") return [{ key: "win", place: Phrase.of("If it wins"), pays: credits(winReturns(s, r.odds)) }];
       const places = Math.min(play.openCard()?.runners.length ?? POINTS.length, POINTS.length);
       return Array.from({ length: places }, (_, at) => ({
         key: `p${at}`, place: ordinal(at + 1),
-        pays: s ? credits(placeReturns(s, r.rating, at + 1)) : Phrase.with("%s for 1", [threeFigures(POINTS[at] * 100 / r.rating)]),
+        pays: credits(placeReturns(s, r.rating, at + 1)),
         profits: POINTS[at] * 100 > r.rating,
       }));
     });
@@ -213,7 +215,7 @@ export function describeBetPopUp(ui, play, betting) {
       ui.row([tab("win", "Win"), tab("place", "Place")], "BookTabs"),
       ui.field(PLACES_BETS, "StakeField", { label: Phrase.of("Stake, in credits"), changes: TYPES_STAKE, shows: typed, placeholder: Phrase.of("Credits"), autocomplete: "off" }),
       ui.row(SHARES.map((percent) => ui.pressable(PICKS_SHARE, { percent }, [ui.text(`${percent}%`, "Small")], "Segment Share")), "Shares"),
-      ui.text(stake.map((s) => (s ? Phrase.with("What a stake of %s returns", [credits(s)]) : Phrase.of("What a stake of 1 returns"))), "Engraving"),
+      ui.text(stake.map((s) => Phrase.with("What a stake of %s returns", [credits(s)])), "Engraving"),
       ui.each(returns, (held) => ui.row([
         ui.text(held.map((r) => r?.place ?? ""), "Face").grow(),
         ui.text(held.map((r) => r?.pays ?? ""), held.map((r) => (r?.profits === false ? "Price Losing" : "Price"))),

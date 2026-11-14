@@ -8,12 +8,12 @@
 // The door's actions here are the connection's: choosing the name, taking
 // the game back from another device, starting again as a new guest.
 
-import { CONFIG } from "./config.js?v=463ccde34b8c";
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=463ccde34b8c";
-import { Game, OutOfOrder } from "./game.js?v=463ccde34b8c";
-import { ANSWERED, Malformed, SHOWN, followAnswered, frame } from "./wire.js?v=463ccde34b8c";
-import { nameProblem } from "./rules.js?v=463ccde34b8c";
-import { readStage } from "./stage.js?v=463ccde34b8c";
+import { CONFIG } from "./config.js?v=af5995c817ab";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=af5995c817ab";
+import { Game, OutOfOrder } from "./game.js?v=af5995c817ab";
+import { ANSWERED, Malformed, SHOWN, followAnswered, frame } from "./wire.js?v=af5995c817ab";
+import { nameProblem } from "./rules.js?v=af5995c817ab";
+import { readStage } from "./stage.js?v=af5995c817ab";
 
 export const TYPES_NAME = "types_a_name";
 export const CHOOSES_NAME = "chooses_this_name";

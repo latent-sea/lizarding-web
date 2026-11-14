@@ -9,9 +9,9 @@
 // global region when the app registers it (ChimeApp.model), and is dropped
 // with that region. Disposed, it stops hearing everything.
 
-import { Chimes } from "./chimes.js?v=463ccde34b8c";
-import { OwnBell } from "./own_bell.js?v=463ccde34b8c";
-import { Value } from "./value.js?v=463ccde34b8c";
+import { Chimes } from "./chimes.js?v=af5995c817ab";
+import { OwnBell } from "./own_bell.js?v=af5995c817ab";
+import { Value } from "./value.js?v=af5995c817ab";
 
 let regions = 0;
 const owned = new Set();

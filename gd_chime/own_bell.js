@@ -3,8 +3,8 @@
 //
 // gd-chime for the web. MIT licensed; see LICENCE beside this file.
 
-import { Frames } from "./frames.js?v=463ccde34b8c";
-import { Reads } from "./reads.js?v=463ccde34b8c";
+import { Frames } from "./frames.js?v=af5995c817ab";
+import { Reads } from "./reads.js?v=af5995c817ab";
 
 let made = 0;
 

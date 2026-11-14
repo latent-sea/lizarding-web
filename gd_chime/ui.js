@@ -24,17 +24,17 @@
 // is a function of the parameter it is entered with, handed in as a bound
 // value. Every pop-up owns its way out: CLOSES, which goes back.
 
-import { Bound } from "./bound.js?v=463ccde34b8c";
-import { Chimes } from "./chimes.js?v=463ccde34b8c";
-import { Desc } from "./desc.js?v=463ccde34b8c";
-import { Driver } from "./driver.js?v=463ccde34b8c";
-import { Frames } from "./frames.js?v=463ccde34b8c";
-import { Language } from "./language.js?v=463ccde34b8c";
-import { OwnBell } from "./own_bell.js?v=463ccde34b8c";
-import { Phrase } from "./phrase.js?v=463ccde34b8c";
-import { Place } from "./place.js?v=463ccde34b8c";
-import { Pressables, Themes } from "./themes.js?v=463ccde34b8c";
-import { Value } from "./value.js?v=463ccde34b8c";
+import { Bound } from "./bound.js?v=af5995c817ab";
+import { Chimes } from "./chimes.js?v=af5995c817ab";
+import { Desc } from "./desc.js?v=af5995c817ab";
+import { Driver } from "./driver.js?v=af5995c817ab";
+import { Frames } from "./frames.js?v=af5995c817ab";
+import { Language } from "./language.js?v=af5995c817ab";
+import { OwnBell } from "./own_bell.js?v=af5995c817ab";
+import { Phrase } from "./phrase.js?v=af5995c817ab";
+import { Place } from "./place.js?v=af5995c817ab";
+import { Pressables, Themes } from "./themes.js?v=af5995c817ab";
+import { Value } from "./value.js?v=af5995c817ab";
 
 const DRAWN = "drawn";
 let fieldsMade = 0; // every field's own id, so its label names it

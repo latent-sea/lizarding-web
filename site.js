@@ -14,37 +14,37 @@
 // platform and the game (tests/standin.js), never the real ones; opened with
 // ?standin it plays against the stand-in, for a person to try.
 
-import { ChimeApp, Chimes, Driver, Frames, Look, Phrase, Ui } from "./gd_chime/gd_chime.js?v=463ccde34b8c";
-import { CONFIG } from "./config.js?v=463ccde34b8c";
-import { SignIn } from "./auth.js?v=463ccde34b8c";
-import { Connection } from "./connection.js?v=463ccde34b8c";
-import { localParts, openLine } from "./hub.js?v=463ccde34b8c";
-import * as Session from "./play.js?v=463ccde34b8c";
-import * as Card from "./card.js?v=463ccde34b8c";
-import * as Bet from "./bet.js?v=463ccde34b8c";
-import * as Lizard from "./lizard.js?v=463ccde34b8c";
-import * as League from "./leagues.js?v=463ccde34b8c";
-import * as World from "./world.js?v=463ccde34b8c";
-import { Tutorial, loadWords } from "./tutorial.js?v=463ccde34b8c";
-import * as Race from "./race.js?v=463ccde34b8c";
-import * as Nav from "./nav.js?v=463ccde34b8c";
-import * as Course from "./course.js?v=463ccde34b8c";
-import * as Prefs from "./settings.js?v=463ccde34b8c";
-import * as Join from "./joining.js?v=463ccde34b8c";
-import * as News from "./news.js?v=463ccde34b8c";
-import * as Help from "./help.js?v=463ccde34b8c";
-import * as Promo from "./promo.js?v=463ccde34b8c";
-import { RaceView } from "./viewer.js?v=463ccde34b8c";
-import { drawStageMap } from "./stage.js?v=463ccde34b8c";
-import { ordinal, paid, secondsLeft } from "./rules.js?v=463ccde34b8c";
-import { credits } from "./parts.js?v=463ccde34b8c";
-import { secondsAt } from "./telemetry.js?v=463ccde34b8c";
-import { drawGoogleButton, drawSignIn, takeGoogleRedirect } from "./backend/google.js?v=463ccde34b8c";
+import { ChimeApp, Chimes, Driver, Frames, Look, Phrase, Ui } from "./gd_chime/gd_chime.js?v=af5995c817ab";
+import { CONFIG } from "./config.js?v=af5995c817ab";
+import { SignIn } from "./auth.js?v=af5995c817ab";
+import { Connection } from "./connection.js?v=af5995c817ab";
+import { localParts, openLine } from "./hub.js?v=af5995c817ab";
+import * as Session from "./play.js?v=af5995c817ab";
+import * as Card from "./card.js?v=af5995c817ab";
+import * as Bet from "./bet.js?v=af5995c817ab";
+import * as Lizard from "./lizard.js?v=af5995c817ab";
+import * as League from "./leagues.js?v=af5995c817ab";
+import * as World from "./world.js?v=af5995c817ab";
+import { Tutorial, loadWords } from "./tutorial.js?v=af5995c817ab";
+import * as Race from "./race.js?v=af5995c817ab";
+import * as Nav from "./nav.js?v=af5995c817ab";
+import * as Course from "./course.js?v=af5995c817ab";
+import * as Prefs from "./settings.js?v=af5995c817ab";
+import * as Join from "./joining.js?v=af5995c817ab";
+import * as News from "./news.js?v=af5995c817ab";
+import * as Help from "./help.js?v=af5995c817ab";
+import * as Promo from "./promo.js?v=af5995c817ab";
+import { RaceView } from "./viewer.js?v=af5995c817ab";
+import { drawStageMap } from "./stage.js?v=af5995c817ab";
+import { ordinal, paid, secondsLeft } from "./rules.js?v=af5995c817ab";
+import { credits } from "./parts.js?v=af5995c817ab";
+import { secondsAt } from "./telemetry.js?v=af5995c817ab";
+import { drawGoogleButton, drawSignIn, takeGoogleRedirect } from "./backend/google.js?v=af5995c817ab";
 
 // ?probe walks the page against the stand-in; ?standin only plays against it, for a person to try
 const asked = new URLSearchParams(location.search);
 const probing = asked.has("probe") || asked.has("standin");
-const STANDIN = probing ? new (await import("./tests/standin.js?v=463ccde34b8c")).StandIn() : null;
+const STANDIN = probing ? new (await import("./tests/standin.js?v=af5995c817ab")).StandIn() : null;
 // Google's own button, or the stand-in's; and Google's answer, if the page has just come back from it on a phone.
 // Inside a portal's frame, Google's own button (its pop-up) even on a phone: Google won't open inside a frame, so going there and back can't work
 const drawGoogle = STANDIN?.drawGoogle ?? (Promo.FRAMED ? (place, id, signedIn, look) => drawGoogleButton(place, id, signedIn, look) : drawSignIn);
@@ -547,7 +547,7 @@ class Lizarding extends ChimeApp {
     });
   }
 
-  probe() { return import("./probe.js?v=463ccde34b8c").then((made) => new made.Probe(this, STANDIN)); }
+  probe() { return import("./probe.js?v=af5995c817ab").then((made) => new made.Probe(this, STANDIN)); }
 }
 
 ChimeApp.start(Lizarding, document.getElementById("app")).then((app) => { if (probing) Object.assign(globalThis, { lizarding: app, standin: STANDIN }); });

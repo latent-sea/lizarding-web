@@ -7,6 +7,8 @@ export const OPENING_CREDITS = 1000;
 export const TOP_UP_TO = 50;
 export const POINTS = Object.freeze([200, 100, 50, 25, 10, 8, 6, 4, 2, 1]);
 export const SHARES = Object.freeze([1, 2, 5, 10, 15, 20, 30, 40, 50, 100]);
+// the least a bet stakes (Ian, hardening S13; the server refuses less: "a bet stakes at least 10 credits")
+export const LEAST_STAKE = 10;
 export const ORDINALS = Object.freeze(["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"]);
 
 /** a / b rounded half up, in whole credits: floor, plus one if the remainder is half of b or more. BigInts inside, so no sum overflows. */
@@ -58,8 +60,8 @@ export function threeFigures(value) {
 /** Decimal odds, from the card's hundredths, to three significant figures. */
 export const oddsSaid = (odds) => threeFigures(odds / 100);
 
-/** A share of the balance as a stake: whole credits, never under 1. */
-export const shareOf = (balance, percent) => Math.max(1, Math.round((balance * percent) / 100));
+/** A share of the balance as a stake: whole credits, never under the least stake. */
+export const shareOf = (balance, percent) => Math.max(LEAST_STAKE, Math.round((balance * percent) / 100));
 
 /** How full the credits bar is: the amount against the next power of ten at or above it. */
 export function creditsFill(amount) {

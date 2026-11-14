@@ -4,9 +4,9 @@
 // the race; and the credits, a bar against the next power of ten and the
 // amount. On a wide screen it is one line, on an upright phone three.
 
-import { Driver, Phrase } from "./gd_chime/gd_chime.js?v=463ccde34b8c";
-import { countdownSaid, creditsFill, secondsLeft } from "./rules.js?v=463ccde34b8c";
-import { credits } from "./parts.js?v=463ccde34b8c";
+import { Driver, Phrase } from "./gd_chime/gd_chime.js?v=af5995c817ab";
+import { countdownSaid, creditsFill, secondsLeft } from "./rules.js?v=af5995c817ab";
+import { credits } from "./parts.js?v=af5995c817ab";
 
 export const GOES_BACK = "goes_back";
 export const GOES_HOME = "goes_to_the_card";
