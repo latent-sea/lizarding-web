@@ -9,7 +9,7 @@
 // client does not read is handed back as { ignored } rather than refused:
 // other game modes share the socket.
 
-import { Malformed, Reader, Writer } from "./bytes.js?v=af5995c817ab";
+import { Malformed, Reader, Writer } from "./bytes.js?v=69f777417e9e";
 
 export { Malformed };
 
@@ -28,7 +28,7 @@ export const TO_SHOW_LAYOUTS = 2; // the version of ToShow kinds 0 to 4 this cli
 export const OWNER = "betting";
 
 export const ANSWERED = Object.freeze({ ACCEPTED: 0, DECLINED: 1, FAILED: 2 });
-export const SHOWN = Object.freeze({ FIELD: 0, RACE: 1, NAMES: 2, TABLES: 3, STAKES: 4, FORM: 8 });
+export const SHOWN = Object.freeze({ FIELD: 0, RACE: 1, NAMES: 2, TABLES: 3, STAKES: 4, FORM: 8, ACHIEVEMENTS: 9 });
 export const BOOK = Object.freeze({ WIN: 0, PLACE: 1 });
 
 // --- what the browser sends ---
@@ -38,9 +38,16 @@ export function followAsked() {
   return new Writer().u16(FOLLOW_ASKED_VERSION).u32(STRUCTURE_VERSION).u16(WIRE_VERSION).u16(TO_SHOW_LAYOUTS).bytes();
 }
 
-/** An intent of the betting game: its call, its kind and its payload's bytes. */
+// An intent of another owner than the betting game's, by the name this client
+// sends it under: its owner and its kind on the wire. The achievements (T-690)
+// are the game's, not betting's, and only a seat that asks is sent them (ToShow
+// 9), so they move none of the versions above.
+export const OWNED = Object.freeze({ "show achievements": ["achievements", "show"] });
+
+/** An intent: its call, its kind (betting's, or one OWNED names) and its payload's bytes. */
 export function intent(call, kind, payload) {
-  return new Writer().u8(KIND.INTENT).u16(WIRE_VERSION).u64(call).text(OWNER).text(kind).run(payload).bytes();
+  const [owner, sent] = OWNED[kind] ?? [OWNER, kind];
+  return new Writer().u8(KIND.INTENT).u16(WIRE_VERSION).u64(call).text(owner).text(sent).run(payload).bytes();
 }
 
 /** Each intent's payload, by kind (section 5). */
@@ -51,6 +58,7 @@ export const PAYLOAD = Object.freeze({
   "enter league": ({ code }) => new Writer().text(code).bytes(),
   "leave league": ({ league }) => new Writer().u64(league).bytes(),
   "show form": ({ lizard, most }) => new Writer().u64(lizard).u16(most).bytes(),
+  "show achievements": () => new Uint8Array(0),
 });
 
 // --- the facts (section 6.4) ---
@@ -195,6 +203,16 @@ function table(r) {
   return { league, ownScore, ownPlace, places, rows };
 }
 
+// One achievement as the server shows it (latent-productions
+// achievements/achievements_shown.cpp): its words are the server's own.
+function achievement(r) {
+  return {
+    key: r.text("an achievement's key"), title: r.text("its title"), said: r.text("what earns it"),
+    family: r.u8("its family"), points: r.u16("its points"),
+    earnedAt: r.num("when it was earned"), have: r.u16("its parts held"), need: r.u16("its parts"),
+  };
+}
+
 function staked(r) { return { lizard: r.num("a staked lizard"), toWin: r.num("staked to win"), toPlace: r.num("staked to place") }; }
 
 function start(r) {
@@ -250,6 +268,7 @@ const SHOWS = {
     career.averageBand = hasAverage ? average : null;
     return { lizard, name, stable, age, career, starts: r.list(start, "its starts") };
   }],
+  [SHOWN.ACHIEVEMENTS]: [1, (r) => ({ achievements: r.list(achievement, "the achievements") })],
 };
 
 function toShow(r) {

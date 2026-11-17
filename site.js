@@ -14,37 +14,38 @@
 // platform and the game (tests/standin.js), never the real ones; opened with
 // ?standin it plays against the stand-in, for a person to try.
 
-import { ChimeApp, Chimes, Driver, Frames, Look, Phrase, Ui } from "./gd_chime/gd_chime.js?v=af5995c817ab";
-import { CONFIG } from "./config.js?v=af5995c817ab";
-import { SignIn } from "./auth.js?v=af5995c817ab";
-import { Connection } from "./connection.js?v=af5995c817ab";
-import { localParts, openLine } from "./hub.js?v=af5995c817ab";
-import * as Session from "./play.js?v=af5995c817ab";
-import * as Card from "./card.js?v=af5995c817ab";
-import * as Bet from "./bet.js?v=af5995c817ab";
-import * as Lizard from "./lizard.js?v=af5995c817ab";
-import * as League from "./leagues.js?v=af5995c817ab";
-import * as World from "./world.js?v=af5995c817ab";
-import { Tutorial, loadWords } from "./tutorial.js?v=af5995c817ab";
-import * as Race from "./race.js?v=af5995c817ab";
-import * as Nav from "./nav.js?v=af5995c817ab";
-import * as Course from "./course.js?v=af5995c817ab";
-import * as Prefs from "./settings.js?v=af5995c817ab";
-import * as Join from "./joining.js?v=af5995c817ab";
-import * as News from "./news.js?v=af5995c817ab";
-import * as Help from "./help.js?v=af5995c817ab";
-import * as Promo from "./promo.js?v=af5995c817ab";
-import { RaceView } from "./viewer.js?v=af5995c817ab";
-import { drawStageMap } from "./stage.js?v=af5995c817ab";
-import { ordinal, paid, secondsLeft } from "./rules.js?v=af5995c817ab";
-import { credits } from "./parts.js?v=af5995c817ab";
-import { secondsAt } from "./telemetry.js?v=af5995c817ab";
-import { drawGoogleButton, drawSignIn, takeGoogleRedirect } from "./backend/google.js?v=af5995c817ab";
+import { ChimeApp, Chimes, Driver, Frames, Look, Phrase, Ui } from "./gd_chime/gd_chime.js?v=69f777417e9e";
+import { CONFIG } from "./config.js?v=69f777417e9e";
+import { SignIn } from "./auth.js?v=69f777417e9e";
+import { Connection } from "./connection.js?v=69f777417e9e";
+import { localParts, openLine } from "./hub.js?v=69f777417e9e";
+import * as Session from "./play.js?v=69f777417e9e";
+import * as Card from "./card.js?v=69f777417e9e";
+import * as Bet from "./bet.js?v=69f777417e9e";
+import * as Lizard from "./lizard.js?v=69f777417e9e";
+import * as League from "./leagues.js?v=69f777417e9e";
+import * as Feats from "./achievements.js?v=69f777417e9e";
+import * as World from "./world.js?v=69f777417e9e";
+import { Tutorial, loadWords } from "./tutorial.js?v=69f777417e9e";
+import * as Race from "./race.js?v=69f777417e9e";
+import * as Nav from "./nav.js?v=69f777417e9e";
+import * as Course from "./course.js?v=69f777417e9e";
+import * as Prefs from "./settings.js?v=69f777417e9e";
+import * as Join from "./joining.js?v=69f777417e9e";
+import * as News from "./news.js?v=69f777417e9e";
+import * as Help from "./help.js?v=69f777417e9e";
+import * as Promo from "./promo.js?v=69f777417e9e";
+import { RaceView } from "./viewer.js?v=69f777417e9e";
+import { drawStageMap } from "./stage.js?v=69f777417e9e";
+import { ordinal, paid, secondsLeft } from "./rules.js?v=69f777417e9e";
+import { credits } from "./parts.js?v=69f777417e9e";
+import { secondsAt } from "./telemetry.js?v=69f777417e9e";
+import { drawGoogleButton, drawSignIn, takeGoogleRedirect } from "./backend/google.js?v=69f777417e9e";
 
 // ?probe walks the page against the stand-in; ?standin only plays against it, for a person to try
 const asked = new URLSearchParams(location.search);
 const probing = asked.has("probe") || asked.has("standin");
-const STANDIN = probing ? new (await import("./tests/standin.js?v=af5995c817ab")).StandIn() : null;
+const STANDIN = probing ? new (await import("./tests/standin.js?v=69f777417e9e")).StandIn() : null;
 // Google's own button, or the stand-in's; and Google's answer, if the page has just come back from it on a phone.
 // Inside a portal's frame, Google's own button (its pop-up) even on a phone: Google won't open inside a frame, so going there and back can't work
 const drawGoogle = STANDIN?.drawGoogle ?? (Promo.FRAMED ? (place, id, signedIn, look) => drawGoogleButton(place, id, signedIn, look) : drawSignIn);
@@ -65,7 +66,7 @@ class Lizarding extends ChimeApp {
 
   declare(register) {
     register.declareAll(Object.fromEntries(Object.entries({
-      ...Session.WORDS, ...Card.WORDS, ...Bet.WORDS, ...Lizard.WORDS, ...League.WORDS, ...World.WORDS, ...Race.WORDS, ...Nav.WORDS, ...Prefs.WORDS, ...Join.WORDS, ...Help.WORDS, ...Promo.WORDS, ...News.WORDS,
+      ...Session.WORDS, ...Card.WORDS, ...Bet.WORDS, ...Lizard.WORDS, ...League.WORDS, ...World.WORDS, ...Feats.WORDS, ...Race.WORDS, ...Nav.WORDS, ...Prefs.WORDS, ...Join.WORDS, ...Help.WORDS, ...Promo.WORDS, ...News.WORDS,
     })));
   }
 
@@ -78,6 +79,7 @@ class Lizarding extends ChimeApp {
     const settings = this.settings = this.model(new Prefs.Settings(this.chimes));
     const betting = this.betting = this.model(new Bet.Betting(this.chimes, play));
     const leagues = this.leagues = this.model(new League.Leagues(this.chimes, play, { clipboard: STANDIN?.clipboard, clock: STANDIN?.clock }));
+    const achievements = this.achievements = this.model(new Feats.Achievements(this.chimes, play));
     const watching = this.watching = this.model(new Race.Watching(this.chimes, play));
     // walked by the probe, a code shown is asked after every half second, not three
     const joining = this.joining = this.model(new Join.Joining(this.chimes, play, STANDIN ? { poll: 500 } : {}));
@@ -101,7 +103,7 @@ class Lizarding extends ChimeApp {
     const help = this.helpPopUp = Help.describeHelp(ui);
     const onPage = ui.bound(() => { const path = this.screen(); return path[path.length - 1] ?? Card.CARD; });
     const top = ui.bound(() => this.screen());
-    const nav = Nav.describeNav(ui, play, { screens: { card: Card.CARD, stage: Course.STAGE, leagues: League.LEAGUES, settings: Prefs.SETTINGS }, instruction, info: Help.infoButton(ui, help, onPage) });
+    const nav = Nav.describeNav(ui, play, { screens: { card: Card.CARD, stage: Course.STAGE, leagues: League.LEAGUES, achievements: Feats.ACHIEVEMENTS, settings: Prefs.SETTINGS }, instruction, info: Help.infoButton(ui, help, onPage) });
     const status = play.connection;
     const lost = ui.bound(() => {
       const s = status.read();
@@ -122,6 +124,7 @@ class Lizarding extends ChimeApp {
         Card.describeCard(ui, play, { lizard: Lizard.LIZARD, betPopUp, account: Prefs.SETTINGS, result: Race.RESULT, worldwide: World.describeWorldwide(ui, play, League.LEAGUES) }),
         Lizard.describeLizard(ui, play, { betPopUp }),
         League.describeLeagues(ui, play, leagues),
+        Feats.describeAchievements(ui, play, achievements),
         Course.describeStage(ui, play, stages, this.mapScale),
         Prefs.describeSettings(ui, settings, play, joining, news),
         Race.describeRace(ui, play, watching, Help.infoButton(ui, help, Race.RACE)),
@@ -192,6 +195,7 @@ class Lizarding extends ChimeApp {
     const path = this.screen();
     if (!play.game.read()) return Phrase.of("Connecting…");
     if (path.includes(League.LEAGUES)) return Phrase.of("Beat the others over an hour, a day, a week or a month");
+    if (path.includes(Feats.ACHIEVEMENTS)) return Phrase.of("What you have earned, and what is left to earn");
     if (path.includes(Race.RESULT)) return Phrase.of("Continue to the next race");
     if (path.includes(Course.STAGE)) return this.driver.getParameter(Course.STAGE) ? Phrase.of("A stage this lizard has raced on") : Phrase.of("The course the next race runs");
     if (path.includes(Prefs.SETTINGS)) return Phrase.of("Your settings, kept in this browser");
@@ -222,7 +226,7 @@ class Lizarding extends ChimeApp {
   }
 
   follows() {
-    const { play, watching, settings, leagues, world } = this;
+    const { play, watching, settings, leagues, achievements, world } = this;
     const follow = (key, work) => this.chimes.follow({ region: Chimes.GLOBAL }, key, work);
     const sheet = document.createElement("style");
     document.head.appendChild(sheet);
@@ -438,6 +442,14 @@ class Lizarding extends ChimeApp {
       atResult = result;
     });
 
+    // the achievements (T-690), fetched afresh each time their page opens
+    let atAchievements = false;
+    follow("achievements", () => {
+      const now = this.screen().includes(Feats.ACHIEVEMENTS);
+      if (now && !atAchievements) Frames.defer(() => achievements.fetch());
+      atAchievements = now;
+    });
+
     // "Make a league" or "Join with a code": the leagues page opened at that form, its line ready to type in
     follow("league aim", () => {
       const aim = world.aim.read();
@@ -547,7 +559,7 @@ class Lizarding extends ChimeApp {
     });
   }
 
-  probe() { return import("./probe.js?v=af5995c817ab").then((made) => new made.Probe(this, STANDIN)); }
+  probe() { return import("./probe.js?v=69f777417e9e").then((made) => new made.Probe(this, STANDIN)); }
 }
 
 ChimeApp.start(Lizarding, document.getElementById("app")).then((app) => { if (probing) Object.assign(globalThis, { lizarding: app, standin: STANDIN }); });

@@ -8,12 +8,12 @@
 // The door's actions here are the connection's: choosing the name, taking
 // the game back from another device, starting again as a new guest.
 
-import { CONFIG } from "./config.js?v=af5995c817ab";
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=af5995c817ab";
-import { Game, OutOfOrder } from "./game.js?v=af5995c817ab";
-import { ANSWERED, Malformed, SHOWN, followAnswered, frame } from "./wire.js?v=af5995c817ab";
-import { nameProblem } from "./rules.js?v=af5995c817ab";
-import { readStage } from "./stage.js?v=af5995c817ab";
+import { CONFIG } from "./config.js?v=69f777417e9e";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=69f777417e9e";
+import { Game, OutOfOrder } from "./game.js?v=69f777417e9e";
+import { ANSWERED, Malformed, SHOWN, followAnswered, frame } from "./wire.js?v=69f777417e9e";
+import { nameProblem } from "./rules.js?v=69f777417e9e";
+import { readStage } from "./stage.js?v=69f777417e9e";
 
 export const TYPES_NAME = "types_a_name";
 export const CHOOSES_NAME = "chooses_this_name";
@@ -67,6 +67,7 @@ export class Play extends Controller {
     this.tables = this.value(null); // the latest league tables (ToShow 3)
     this.stakes = this.value(null); // the latest stakes (ToShow 4)
     this.forms = this.value(new Map()); // lizard -> its form (ToShow 8)
+    this.achievements = this.value(null); // the player's achievements, as last shown (ToShow 9)
     // the practice card (T-668): while the first tips run over the race card, its clock stopped and betting off
     this.practising = this.value(null); // while practising, the seconds left when it began (or true, with none open)
     this.now = this.value(clock()); // the time, moved on as each whole second turns
@@ -221,6 +222,7 @@ export class Play extends Controller {
     this.tables.setValue(null);
     this.stakes.setValue(null);
     this.forms.setValue(new Map());
+    this.achievements.setValue(null);
     this._formAsked.clear();
     this._formQueue = [];
   }
@@ -263,6 +265,7 @@ export class Play extends Controller {
       case SHOWN.TABLES: this.tables.setValue(shown.tables); break;
       case SHOWN.STAKES: this.stakes.setValue(shown); break;
       case SHOWN.FORM: this.forms.update((held) => new Map(held).set(shown.lizard, shown)); break;
+      case SHOWN.ACHIEVEMENTS: this.achievements.setValue(shown.achievements); break;
       default: break;
     }
   }

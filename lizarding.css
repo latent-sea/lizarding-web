@@ -448,6 +448,43 @@ html, body { margin: 0; background: #08070f; }
 #app .LeagueTitle { color: var(--engraved); font-size: 0.75rem; letter-spacing: 0.08em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #app .LeaguePlace { color: var(--chime-ink); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
 
+/* --- the achievements (T-690) --- */
+#app .AchievementsHead { align-items: baseline; gap: 12px; }
+#app .chime-surface.AchievementTools { display: flex; flex-direction: column; gap: 8px; }
+#app .ToolRow { align-items: center; gap: 10px; flex-wrap: wrap; }
+#app .ToolName { min-width: 3rem; }
+#app .AchievementList { display: flex; flex-direction: column; gap: 8px; }
+#app .chime-surface.Achievement { display: flex; flex-direction: column; gap: 6px; background: var(--chime-raised); border: 2px solid var(--chime-lit); border-radius: 10px; }
+#app .chime-surface.Achievement.Earned { border-color: var(--teal); }
+#app .AchievementWords { gap: 2px; min-width: 0; }
+#app .AchievementGroup { color: var(--engraved); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
+#app .AchievementTitle { font-weight: 700; font-size: 1.05rem; }
+#app .AchievementSaid { color: var(--chime-ink-soft); }
+#app .AchievementState { align-items: flex-end; gap: 2px; flex: 0 0 auto; text-align: right; }
+#app .AchievementDay { color: var(--teal); font-weight: 700; white-space: nowrap; }
+#app .AchievementProgress { color: var(--chime-ink); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#app .chime-surface.ProgressBar { padding: 0; height: 8px; border-radius: 4px; background: var(--enamel-dark); border: 1px solid var(--chime-lit); overflow: hidden; }
+#app .ProgressBar .chime-surface.Fill { width: 0; background: var(--teal); }
+#app .ProgressBar .chime-surface.Fill5 { width: 5%; }
+#app .ProgressBar .chime-surface.Fill10 { width: 10%; }
+#app .ProgressBar .chime-surface.Fill15 { width: 15%; }
+#app .ProgressBar .chime-surface.Fill20 { width: 20%; }
+#app .ProgressBar .chime-surface.Fill25 { width: 25%; }
+#app .ProgressBar .chime-surface.Fill30 { width: 30%; }
+#app .ProgressBar .chime-surface.Fill35 { width: 35%; }
+#app .ProgressBar .chime-surface.Fill40 { width: 40%; }
+#app .ProgressBar .chime-surface.Fill45 { width: 45%; }
+#app .ProgressBar .chime-surface.Fill50 { width: 50%; }
+#app .ProgressBar .chime-surface.Fill55 { width: 55%; }
+#app .ProgressBar .chime-surface.Fill60 { width: 60%; }
+#app .ProgressBar .chime-surface.Fill65 { width: 65%; }
+#app .ProgressBar .chime-surface.Fill70 { width: 70%; }
+#app .ProgressBar .chime-surface.Fill75 { width: 75%; }
+#app .ProgressBar .chime-surface.Fill80 { width: 80%; }
+#app .ProgressBar .chime-surface.Fill85 { width: 85%; }
+#app .ProgressBar .chime-surface.Fill90 { width: 90%; }
+#app .ProgressBar .chime-surface.Fill95 { width: 95%; }
+#app .ProgressBar .chime-surface.Fill100 { width: 100%; }
 /* the race clock in the bet pop-up (Ian, 12 Nov) */
 #app .BetClockRow { align-items: baseline; justify-content: space-between; gap: 8px; }
 #app .Countdown.BetClock { min-width: 0; }

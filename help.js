@@ -1,7 +1,7 @@
 // The i on every page: what can be done on it, and what its figures,
 // colours and marks mean. One pop-up, opened with the page it explains.
 
-import { Phrase, Ui } from "./gd_chime/gd_chime.js?v=af5995c817ab";
+import { Phrase, Ui } from "./gd_chime/gd_chime.js?v=69f777417e9e";
 
 export const OPENS_HELP = "explains_this_page";
 
@@ -52,6 +52,11 @@ export const HELP = {
     ["The score", "Your league score is how much you've grown your credits since you entered that hour, day, week or month, not how many you have. 100% is level, and top-ups don't count."],
     ["The table", "The top ten, and your own row framed - added below if you're further down."],
     ["Friends' leagues", "Make one with a name and a length, then copy its code to friends; they enter it to join. Leave takes you out of it."],
+  ],
+  achievements: [
+    ["Achievements", "Everything you can earn in Lizarding, on the phone, the desktop and here alike, and the day you earned each."],
+    ["Progress", "For a set, how many of its parts you hold of how many."],
+    ["Finding one", "Search by name or by what earns it, sort the list, and show all, those earned, or those still to earn."],
   ],
   stage: [
     ["The course", "The next race's course, or the stage you tapped, side on. Each stretch of ground is coloured by its surface, obstacles are blocks, and the flags are the start and finish."],

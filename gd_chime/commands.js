@@ -11,10 +11,10 @@
 // dispatch made while any bell is sounding is refused out loud; a listener
 // that must act on what it heard defers it (Frames.defer).
 
-import { Chimes } from "./chimes.js?v=af5995c817ab";
-import { Controller } from "./controller.js?v=af5995c817ab";
-import { Phrase } from "./phrase.js?v=af5995c817ab";
-import { Reads } from "./reads.js?v=af5995c817ab";
+import { Chimes } from "./chimes.js?v=69f777417e9e";
+import { Controller } from "./controller.js?v=69f777417e9e";
+import { Phrase } from "./phrase.js?v=69f777417e9e";
+import { Reads } from "./reads.js?v=69f777417e9e";
 
 export class Commands extends Controller {
   static COMMAND_RAN = "command_ran";

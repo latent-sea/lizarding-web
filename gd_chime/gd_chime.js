@@ -4,7 +4,7 @@
 //
 // gd-chime for the web. MIT licensed; see LICENCE beside this file.
 //
-//     import { ChimeApp, Controller, Phrase, Themes } from "./gd_chime/gd_chime.js?v=af5995c817ab";
+//     import { ChimeApp, Controller, Phrase, Themes } from "./gd_chime/gd_chime.js?v=69f777417e9e";
 //
 // A name here is a promise: what an application may use is exactly what
 // this file exports. Everything else in the folder is internal.
@@ -23,21 +23,21 @@
 //   Language, Frames.
 // - The walk: Walk, which a site's probe extends.
 
-export { Actions } from "./actions.js?v=af5995c817ab";
-export { Bound } from "./bound.js?v=af5995c817ab";
-export { ChimeApp } from "./chime_app.js?v=af5995c817ab";
-export { Chimes } from "./chimes.js?v=af5995c817ab";
-export { Commands } from "./commands.js?v=af5995c817ab";
-export { Controller } from "./controller.js?v=af5995c817ab";
-export { Desc } from "./desc.js?v=af5995c817ab";
-export { Driver } from "./driver.js?v=af5995c817ab";
-export { Frames } from "./frames.js?v=af5995c817ab";
-export { Language } from "./language.js?v=af5995c817ab";
-export { Look, PALETTE } from "./look.js?v=af5995c817ab";
-export { Phrase } from "./phrase.js?v=af5995c817ab";
-export { Fields, Navigation, Overlays, Pressables, Themes } from "./themes.js?v=af5995c817ab";
-export { Ui } from "./ui.js?v=af5995c817ab";
-export { Walk } from "./walk.js?v=af5995c817ab";
+export { Actions } from "./actions.js?v=69f777417e9e";
+export { Bound } from "./bound.js?v=69f777417e9e";
+export { ChimeApp } from "./chime_app.js?v=69f777417e9e";
+export { Chimes } from "./chimes.js?v=69f777417e9e";
+export { Commands } from "./commands.js?v=69f777417e9e";
+export { Controller } from "./controller.js?v=69f777417e9e";
+export { Desc } from "./desc.js?v=69f777417e9e";
+export { Driver } from "./driver.js?v=69f777417e9e";
+export { Frames } from "./frames.js?v=69f777417e9e";
+export { Language } from "./language.js?v=69f777417e9e";
+export { Look, PALETTE } from "./look.js?v=69f777417e9e";
+export { Phrase } from "./phrase.js?v=69f777417e9e";
+export { Fields, Navigation, Overlays, Pressables, Themes } from "./themes.js?v=69f777417e9e";
+export { Ui } from "./ui.js?v=69f777417e9e";
+export { Walk } from "./walk.js?v=69f777417e9e";
 
 /** The version of gd-chime this is a port of, and of the port. */
 export const VERSION = "0.1.0";

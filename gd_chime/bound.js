@@ -17,7 +17,7 @@
 // the item's value being copied into a description, which would go stale
 // with nobody told, and is reported.
 
-import { Reads } from "./reads.js?v=af5995c817ab";
+import { Reads } from "./reads.js?v=69f777417e9e";
 
 export class Bound {
   constructor(read, answerer = null) {

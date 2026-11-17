@@ -17,15 +17,15 @@
 // first, to every place on top that declares an action on that key, and
 // dispatched there; a key typed into a field is the field's, except Escape.
 
-import { Actions } from "./actions.js?v=af5995c817ab";
-import { Chimes } from "./chimes.js?v=af5995c817ab";
-import { Commands } from "./commands.js?v=af5995c817ab";
-import { Driver } from "./driver.js?v=af5995c817ab";
-import { Frames } from "./frames.js?v=af5995c817ab";
-import { Language } from "./language.js?v=af5995c817ab";
-import { Look } from "./look.js?v=af5995c817ab";
-import { Ui } from "./ui.js?v=af5995c817ab";
-import { Walk } from "./walk.js?v=af5995c817ab";
+import { Actions } from "./actions.js?v=69f777417e9e";
+import { Chimes } from "./chimes.js?v=69f777417e9e";
+import { Commands } from "./commands.js?v=69f777417e9e";
+import { Driver } from "./driver.js?v=69f777417e9e";
+import { Frames } from "./frames.js?v=69f777417e9e";
+import { Language } from "./language.js?v=69f777417e9e";
+import { Look } from "./look.js?v=69f777417e9e";
+import { Ui } from "./ui.js?v=69f777417e9e";
+import { Walk } from "./walk.js?v=69f777417e9e";
 
 export class ChimeApp {
   constructor() {
@@ -85,7 +85,7 @@ export class ChimeApp {
       this.ui.start(this.describe(), (faults) => { this.broken(faults); resolve(false); }, () => resolve(true));
     });
     if (Walk.asked()) {
-      // a probe may be loaded only when walked - import("./probe.js?v=af5995c817ab") - so an export leaves it out
+      // a probe may be loaded only when walked - import("./probe.js?v=69f777417e9e") - so an export leaves it out
       this.started.then(async (stood) => {
         const walk = stood ? await this.probe() : null;
         if (walk) await Walk.run(walk);

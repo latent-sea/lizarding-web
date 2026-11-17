@@ -1,17 +1,18 @@
 // The nav bar, on every screen but the race (the brief's section 8.1):
-// Back, and Home to the race card; the stage's name, which opens its map; Leagues and Settings - behind
+// Back, and Home to the race card; the stage's name, which opens its map; Leagues, Achievements and Settings - behind
 // a Menu on an upright phone; a line saying what to do now; the countdown to
 // the race; and the credits, a bar against the next power of ten and the
 // amount. On a wide screen it is one line, on an upright phone three.
 
-import { Driver, Phrase } from "./gd_chime/gd_chime.js?v=af5995c817ab";
-import { countdownSaid, creditsFill, secondsLeft } from "./rules.js?v=af5995c817ab";
-import { credits } from "./parts.js?v=af5995c817ab";
+import { Driver, Phrase } from "./gd_chime/gd_chime.js?v=69f777417e9e";
+import { countdownSaid, creditsFill, secondsLeft } from "./rules.js?v=69f777417e9e";
+import { credits } from "./parts.js?v=69f777417e9e";
 
 export const GOES_BACK = "goes_back";
 export const GOES_HOME = "goes_to_the_card";
 export const GOES_STAGE = "goes_to_the_stage";
 export const GOES_LEAGUES = "goes_to_the_leagues";
+export const GOES_ACHIEVEMENTS = "goes_to_the_achievements";
 export const GOES_SETTINGS = "goes_to_the_settings";
 export const OPENS_MENU = "opens_the_menu";
 
@@ -20,6 +21,7 @@ export const WORDS = {
   [GOES_HOME]: ["Home"],
   [GOES_STAGE]: ["The stage"],
   [GOES_LEAGUES]: ["Leagues"],
+  [GOES_ACHIEVEMENTS]: ["Achievements"],
   [GOES_SETTINGS]: ["Settings"],
   [OPENS_MENU]: ["Menu"],
 };
@@ -55,6 +57,7 @@ export function describeNav(ui, play, { screens, instruction, info }) {
   const go = (action, to, style) => ui.pressable(action, {}, [ui.text(ui.words(action), "Face")], `Pressable NavLink ${style}`).goesTo(to);
   const menu = ui.popUp("menu", () => ui.column([
     ui.pressable(GOES_LEAGUES, {}, [ui.text(ui.words(GOES_LEAGUES), "Face")], "Pressable MenuItem").goesTo(screens.leagues),
+    ui.pressable(GOES_ACHIEVEMENTS, {}, [ui.text(ui.words(GOES_ACHIEVEMENTS), "Face")], "Pressable MenuItem").goesTo(screens.achievements),
     ui.pressable(GOES_SETTINGS, {}, [ui.text(ui.words(GOES_SETTINGS), "Face")], "Pressable MenuItem").goesTo(screens.settings),
   ], "Menu"));
   return ui.surface("Nav", [
@@ -66,6 +69,7 @@ export function describeNav(ui, play, { screens, instruction, info }) {
       ui.when(stage, ui.pressable(GOES_STAGE, {}, [ui.text(stage.map((s) => s?.name || Phrase.of("The course")), "StageName")], "Pressable NavLink StageButton").goesTo(screens.stage)),
       ui.text(instruction, "Instruction Wide").grow(),
       go(GOES_LEAGUES, screens.leagues, "Wide"),
+      go(GOES_ACHIEVEMENTS, screens.achievements, "Wide"),
       go(GOES_SETTINGS, screens.settings, "Wide"),
       ui.pressable(OPENS_MENU, {}, [ui.text(ui.words(OPENS_MENU), "Face")], "Pressable NavLink Narrow").opens(menu),
       ui.text(ui.bound(() => { const held = play.practising.read(); return held !== null ? practiceSaid(held) : left.read() === null ? "" : countdownSaid(left.read()); }),
