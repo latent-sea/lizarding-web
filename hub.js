@@ -16,8 +16,8 @@
 // over the channel, as an intent does; the platform's own tokens never do. Without locks or channels (an old browser), a tab leads
 // on its own.
 
-import { ANSWERED } from "./wire.js?v=69f777417e9e";
-import { LOST } from "./connection.js?v=69f777417e9e";
+import { ANSWERED } from "./wire.js?v=fc66ccdc8ed9";
+import { LOST } from "./connection.js?v=fc66ccdc8ed9";
 
 const LOCK = "lizarding";
 

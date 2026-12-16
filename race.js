@@ -14,13 +14,13 @@
 // field and the player's bets - since the game lets go of races older than
 // the last.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=69f777417e9e";
-import { readTelemetry, secondsAt } from "./telemetry.js?v=69f777417e9e";
-import { paid, ordinal, leagueOrder, leagueTitle, leaguePlaceSaid } from "./rules.js?v=69f777417e9e";
-import { LEAGUES, SELECTS } from "./leagues.js?v=69f777417e9e";
-import { credits, square } from "./parts.js?v=69f777417e9e";
-import { sprintMap } from "./lizard.js?v=69f777417e9e";
-import { CARD } from "./card.js?v=69f777417e9e";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
+import { readTelemetry, secondsAt } from "./telemetry.js?v=fc66ccdc8ed9";
+import { paid, ordinal, leagueOrder, leagueTitle, leaguePlaceSaid } from "./rules.js?v=fc66ccdc8ed9";
+import { LEAGUES, SELECTS } from "./leagues.js?v=fc66ccdc8ed9";
+import { credits, square } from "./parts.js?v=fc66ccdc8ed9";
+import { sprintMap } from "./lizard.js?v=fc66ccdc8ed9";
+import { CARD } from "./card.js?v=fc66ccdc8ed9";
 
 export const RACE = "race";
 export const RESULT = "result";

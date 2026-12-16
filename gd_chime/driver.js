@@ -15,10 +15,10 @@
 // The four commands are for code and the console; a button never declares
 // one - it navigates by where its action goes (performs).
 
-import { Chimes } from "./chimes.js?v=69f777417e9e";
-import { Controller } from "./controller.js?v=69f777417e9e";
-import { Phrase } from "./phrase.js?v=69f777417e9e";
-import { Reads } from "./reads.js?v=69f777417e9e";
+import { Chimes } from "./chimes.js?v=fc66ccdc8ed9";
+import { Controller } from "./controller.js?v=fc66ccdc8ed9";
+import { Phrase } from "./phrase.js?v=fc66ccdc8ed9";
+import { Reads } from "./reads.js?v=fc66ccdc8ed9";
 
 const HISTORY_CAP = 50;
 

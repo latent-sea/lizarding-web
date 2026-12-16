@@ -5,7 +5,7 @@
 // a game and a site. The platform is Supabase; this speaks its sign-in
 // (GoTrue), data (PostgREST) and live (Realtime, Phoenix channels) protocols.
 //
-//     import { Backend } from "./backend/backend.js?v=69f777417e9e";
+//     import { Backend } from "./backend/backend.js?v=fc66ccdc8ed9";
 //
 //     const backend = new Backend(URL, PUBLISHABLE_KEY);
 //     await backend.restore();                       // whoever signed in last time, if anyone
@@ -62,11 +62,17 @@ export class Reply {
 
 /** A request over fetch: (method, url, headers, body) -> { status, text }; status 0 when nothing answered. */
 export async function fetchTransport(method, at, headers, body) {
+  // given up on after TIMEOUT seconds. Not AbortSignal.timeout(): browsers before 2022 (an iPhone on iOS 15,
+  // Chrome before 103) don't have it, and its absence threw here - every request "couldn't reach the server"
+  const patience = new AbortController();
+  const gaveUp = setTimeout(() => patience.abort(), TIMEOUT * 1000);
   try {
-    const response = await fetch(at, { method, headers, body: body || undefined, signal: AbortSignal.timeout(TIMEOUT * 1000) });
+    const response = await fetch(at, { method, headers, body: body || undefined, signal: patience.signal });
     return { status: response.status, text: await response.text() };
   } catch {
     return { status: 0, text: "" };
+  } finally {
+    clearTimeout(gaveUp);
   }
 }
 

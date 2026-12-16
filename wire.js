@@ -9,7 +9,7 @@
 // client does not read is handed back as { ignored } rather than refused:
 // other game modes share the socket.
 
-import { Malformed, Reader, Writer } from "./bytes.js?v=69f777417e9e";
+import { Malformed, Reader, Writer } from "./bytes.js?v=fc66ccdc8ed9";
 
 export { Malformed };
 
