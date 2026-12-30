@@ -1,7 +1,7 @@
 // The i on every page: what can be done on it, and what its figures,
 // colours and marks mean. One pop-up, opened with the page it explains.
 
-import { Phrase, Ui } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { Phrase, Ui } from "./gd_chime/gd_chime.js?v=d7cf58a18c7c";
 
 export const OPENS_HELP = "explains_this_page";
 
@@ -85,5 +85,6 @@ export function describeHelp(ui) {
 /** The i: the help, opened on this page (a name, or a bound value reading one). */
 export function infoButton(ui, popUp, page) {
   const payload = typeof page === "string" ? { parameter: page } : page.map((name) => ({ parameter: name }));
-  return ui.pressable(OPENS_HELP, payload, [ui.text("i", "InfoMark")], "Pressable InfoButton").opens(popUp);
+  // named for a screen reader by its words; the i is drawn (lizarding.css), not read out as "i"
+  return ui.pressable(OPENS_HELP, payload, [ui.text(ui.words(OPENS_HELP), "Said")], "Pressable InfoButton").opens(popUp);
 }

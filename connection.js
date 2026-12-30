@@ -20,8 +20,8 @@
 // the game welcomes us again. Every intent waiting when a socket goes fails:
 // the connection was lost.
 
-import * as Wire from "./wire.js?v=24106f4dc7e7";
-import { Malformed } from "./bytes.js?v=24106f4dc7e7";
+import * as Wire from "./wire.js?v=d7cf58a18c7c";
+import { Malformed } from "./bytes.js?v=d7cf58a18c7c";
 
 export const MOST_WAITING = 8;
 export const LOST = "the connection was lost";

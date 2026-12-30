@@ -14,6 +14,36 @@ export function inkOn(colour) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.5 ? "#000000" : "#ffffff";
 }
 
+/** WCAG's contrast between two colours, "#rrggbb": 1 to 21. */
+export function contrast(a, b) {
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/**
+ * A ground and its ink that read at 4.5:1 (WCAG AA): the ink the game chose (inkOn), and the ground as it is where it
+ * reads already; where it doesn't, moved as little as it takes - darker under white, lighter under black, its hue
+ * kept (the a11y pass, 24 Dec: a few bands and runner 1 read at 3.7 to 4.2).
+ */
+export function readable(ground) {
+  const ink = inkOn(ground);
+  if (contrast(ground, ink) >= 4.5) return { ground, ink };
+  const rgb = [1, 3, 5].map((at) => parseInt(ground.slice(at, at + 2), 16) / 255);
+  const toward = ink === "#ffffff" ? (t) => rgb.map((c) => c * (1 - t)) : (t) => rgb.map((c) => c + (1 - c) * t);
+  let [lo, hi] = [0, 1];
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (contrast(hex(...toward(mid)), ink) >= 4.5) hi = mid; else lo = mid; }
+  // rounding to whole steps can fall back under the line: one more step each time until it holds
+  let t = hi, made = hex(...toward(t));
+  while (contrast(made, ink) < 4.5 && t < 1) { t = Math.min(1, t + 0.002); made = hex(...toward(t)); }
+  return { ground: made, ink };
+}
+
+function luminance(colour) {
+  const lin = (c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  const [r, g, b] = [1, 3, 5].map((at) => lin(parseInt(colour.slice(at, at + 2), 16) / 255));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
 /** The three scales a player may choose, bad, middle and good, as the desktop's. */
 export const SCALES = Object.freeze({
   red_to_green: { name: "Red to green", stops: [[0.8, 0.22, 0.2], [0.78, 0.68, 0.24], [0.2, 0.7, 0.3]] },

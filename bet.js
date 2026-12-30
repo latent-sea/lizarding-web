@@ -6,14 +6,14 @@
 // tried again, on whichever card is open then. Accepted, the pop-up closes.
 // There is no taking a bet back.
 
-import { Controller, Phrase, Ui } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
-import { ANSWERED, BOOK } from "./wire.js?v=24106f4dc7e7";
-import { LEAST_STAKE, POINTS, SHARES, countdownSaid, ordinal, placeReturns, shareOf, winReturns } from "./rules.js?v=24106f4dc7e7";
-import { countdown } from "./nav.js?v=24106f4dc7e7";
-import { BetKeys } from "./bet_keys.js?v=24106f4dc7e7";
-import { credits, nameSaid, runnersOf, square } from "./parts.js?v=24106f4dc7e7";
-import { OPENS_BET } from "./card.js?v=24106f4dc7e7";
-import { LOST } from "./connection.js?v=24106f4dc7e7";
+import { Controller, Phrase, Ui } from "./gd_chime/gd_chime.js?v=d7cf58a18c7c";
+import { ANSWERED, BOOK } from "./wire.js?v=d7cf58a18c7c";
+import { LEAST_STAKE, POINTS, SHARES, countdownSaid, ordinal, placeReturns, shareOf, winReturns } from "./rules.js?v=d7cf58a18c7c";
+import { countdown } from "./nav.js?v=d7cf58a18c7c";
+import { BetKeys } from "./bet_keys.js?v=d7cf58a18c7c";
+import { credits, nameSaid, runnersOf, square } from "./parts.js?v=d7cf58a18c7c";
+import { OPENS_BET } from "./card.js?v=d7cf58a18c7c";
+import { LOST } from "./connection.js?v=d7cf58a18c7c";
 
 /** How long a bet whose answer was lost waits for the game to be back, to see whether it went through. */
 export const LOST_WAIT_MS = 30_000;

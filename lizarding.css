@@ -71,7 +71,7 @@ html, body { margin: 0; background: #08070f; }
   #app .Narrow { display: block !important; }
   #app .chime-pressable.Narrow { display: inline-flex !important; }
   #app .chime-row.Narrow { display: flex !important; }
-  #app .BackWords { display: none; }
+  #app .BackWords { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #app .NavLine .Countdown { margin-left: auto; }
   /* the timer stays on the screen whatever else is in the line: the stage's name gives way, cut short */
   #app .StageButton { flex: 0 1 auto !important; min-width: 3.4rem; padding-left: 6px !important; padding-right: 6px !important; }
@@ -545,3 +545,52 @@ html, body { margin: 0; background: #08070f; }
 #app .chime-pressable.DeleteAccount { border-color: var(--neon); color: var(--neon); }
 #app .PrivacyLink { color: var(--teal); text-decoration: underline; text-underline-offset: 3px; align-self: center; }
 #app .PrivacyLink .Face { font-size: 0.9rem; }
+
+/* accessibility (24 Dec): words for a screen reader only, and the signs drawn where they were written - nothing seen moves.
+   "content: x / ''" keeps a drawn sign out of a press's name */
+#app .Said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#app .GoesBack::before, #app .GoesHome::before, #app .ArrowButton::before { font-size: 1.3rem; line-height: 1; }
+#app .GoesBack::before { content: "‹"; content: "‹" / ""; }
+#app .GoesHome::before { content: "⌂"; content: "⌂" / ""; }
+#app .ArrowButton.Earlier::before { content: "‹"; content: "‹" / ""; }
+#app .ArrowButton.Later::before { content: "›"; content: "›" / ""; }
+#app .InfoButton::before { content: "i"; content: "i" / ""; font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 1.15rem; color: var(--teal); line-height: 1.4; display: block; }
+/* a word that is a press, on a phone: a press 44 px tall around it, unseen, adding no height (the runner's name, a stage, the privacy link) */
+@media (max-width: 40rem) {
+  #app .chime-pressable.NameLink, #app .PrivacyLink { position: relative; }
+  #app .chime-pressable.NameLink::after, #app .PrivacyLink::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+}
+#app .FollowRunner .Drawn1::before { content: "1"; content: "1" / ""; }
+#app .FollowRunner .Drawn2::before { content: "2"; content: "2" / ""; }
+#app .FollowRunner .Drawn3::before { content: "3"; content: "3" / ""; }
+#app .FollowRunner .Drawn4::before { content: "4"; content: "4" / ""; }
+#app .FollowRunner .Drawn5::before { content: "5"; content: "5" / ""; }
+#app .FollowRunner .Drawn6::before { content: "6"; content: "6" / ""; }
+#app .FollowRunner .Drawn7::before { content: "7"; content: "7" / ""; }
+#app .FollowRunner .Drawn8::before { content: "8"; content: "8" / ""; }
+#app .FollowRunner .Drawn9::before { content: "9"; content: "9" / ""; }
+#app .FollowRunner .Drawn10::before { content: "10"; content: "10" / ""; }
+
+/* contrast (24 Dec, the coordinator's call: 4.5:1 with the least colour shift, each colour's look kept). The bands and
+   the runners' squares are settled in colours.js (readable); here, the two words that didn't read on their ground */
+/* a league tab's score, in quiet ink lightened 8% toward white: 3.98 to 4.52 */
+#app .chime-pressable.LeagueChoice .Quiet { color: #8d89b6; }
+/* why a press can't be pressed yet: the press is faded to 60%, so its reason is drawn light enough to read through it:
+   2.27-2.50 to 4.52-4.54, still the quiet ink's lavender */
+#app .chime-pressable.BellButton[aria-disabled="true"] .Reason { color: #d6d5e5; }
+/* on a phone the bet sheet's ground is lighter: its reason a little lighter still, 3.86 to 4.5 */
+@media (max-width: 40rem) { #app .BetSheet .chime-pressable.BellButton[aria-disabled="true"] .Reason { color: #ecebf3; } }
+
+/* presses on a phone, 44 px tall to tap where there's room above and below (the a11y pass's T1, the same kind as T2):
+   an unseen area, adding no height. The stake shares are 4 px apart, so theirs grows 2 px each side. Not the race's
+   standings rows (2 px apart) nor its slider (a native control); no press is widened, as that would overlap its
+   neighbours */
+@media (max-width: 40rem) {
+  #app .chime-pressable.NavLink, #app .chime-pressable.InfoButton, #app .chime-pressable.LeagueAim,
+  #app .chime-pressable.Segment, #app .chime-pressable.FollowRunner { position: relative; }
+  #app .chime-pressable.NavLink::after, #app .chime-pressable.InfoButton::after, #app .chime-pressable.LeagueAim::after,
+  #app .chime-pressable.Segment::after, #app .chime-pressable.FollowRunner::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%);
+  }
+  #app .chime-pressable.Segment.Share::after { height: calc(100% + 4px); }
+}

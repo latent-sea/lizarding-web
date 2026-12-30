@@ -14,13 +14,13 @@
 // field and the player's bets - since the game lets go of races older than
 // the last.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
-import { readTelemetry, secondsAt } from "./telemetry.js?v=24106f4dc7e7";
-import { paid, ordinal, leagueOrder, leagueTitle, leaguePlaceSaid } from "./rules.js?v=24106f4dc7e7";
-import { LEAGUES, SELECTS } from "./leagues.js?v=24106f4dc7e7";
-import { credits, square } from "./parts.js?v=24106f4dc7e7";
-import { sprintMap } from "./lizard.js?v=24106f4dc7e7";
-import { CARD } from "./card.js?v=24106f4dc7e7";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=d7cf58a18c7c";
+import { readTelemetry, secondsAt } from "./telemetry.js?v=d7cf58a18c7c";
+import { paid, ordinal, leagueOrder, leagueTitle, leaguePlaceSaid } from "./rules.js?v=d7cf58a18c7c";
+import { LEAGUES, SELECTS } from "./leagues.js?v=d7cf58a18c7c";
+import { credits, square } from "./parts.js?v=d7cf58a18c7c";
+import { sprintMap } from "./lizard.js?v=d7cf58a18c7c";
+import { CARD } from "./card.js?v=d7cf58a18c7c";
 
 export const RACE = "race";
 export const RESULT = "result";
@@ -227,9 +227,12 @@ export function describeRace(ui, play, watching, info = null) {
       ui.eachAcross(ui.bound(() => {
         const watched = watching.watched.read();
         const backed = watched ? new Set(watched.bets.map((bet) => bet.lizard)) : new Set();
-        return (watched?.card.runners ?? []).map((r, index) => ({ index, number: index + 1, backed: backed.has(r.lizard) }));
+        const named = (lizard) => watched?.field?.runners.find((x) => x.lizard === lizard)?.name ?? play.forms.read().get(lizard)?.name ?? null;
+        return (watched?.card.runners ?? []).map((r, index) => ({ index, number: index + 1, backed: backed.has(r.lizard), name: named(r.lizard) }));
       }), (held) => ui.pressable(FOLLOWS, held.map((r) => ({ index: r?.index ?? null })), [
-        ui.text(held.map((r) => String(r?.number ?? "")), held.map((r) => `Square Runner${r?.number ?? 0}`)),
+        // read as one name, "Follow runner 1, Zip Tide", for a screen reader; the number seen is drawn (lizarding.css), not read
+        ui.text(held.map((r) => (r ? (r.name ? Phrase.with("Follow runner %d, %s", [r.number, r.name]) : Phrase.with("Follow runner %d", [r.number])) : "")), "Said"),
+        ui.text("", held.map((r) => `Square Runner${r?.number ?? 0} Drawn${r?.number ?? 0}`)),
       ], held.map((r) => `FollowRunner${r?.backed ? " Backed" : ""}`)).currentWhile(ui.bound(() => watching.follow.read() === held.read()?.index)), (r) => r.index, "FollowList"),
     ], "FollowRow"),
   ]);
@@ -270,7 +273,7 @@ export function describeResult(ui, play, watching, { worldwide = null } = {}) {
       ui.column([
         ui.text(held.map((r) => r?.name ?? Phrase.with("Lizard %d", [r?.lizard ?? 0])), "LizardName"),
         ui.text(held.map((r) => [r?.stable === "" ? Phrase.of("From the wild") : r?.stable ?? "", r?.age != null ? Phrase.with("%s years old", [r.age.toFixed(1)]) : ""]
-          .filter((w) => w !== "").reduce((all, w, at) => (at ? Phrase.joined([all, " · ", w]) : w), "")), "Small Quiet").hidesEmpty(),
+          .filter((w) => w !== "").reduce((all, w, at) => (at ? Phrase.joined([all, " · ", w]) : w), "")), "Small Quiet").wraps().hidesEmpty(),
       ]).grow(),
       ui.column([
         ui.text(held.map((r) => (r?.time != null ? `${r.time.toFixed(2)} s` : "–")), "Price"),

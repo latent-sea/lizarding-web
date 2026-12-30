@@ -4,11 +4,11 @@
 // races, newest first, its P-Nums shaded, its sprint map drawn, and its
 // career under it. Results only: never its genes or its body.
 
-import { Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
-import { OPENS_BET } from "./card.js?v=24106f4dc7e7";
-import { ageSaid, bandStyle, credits, nameSaid, placeSaid, runnersOf, square, stableSaid, stakesSaid, winSaid } from "./parts.js?v=24106f4dc7e7";
-import { ordinal } from "./rules.js?v=24106f4dc7e7";
-import { stageLink } from "./course.js?v=24106f4dc7e7";
+import { Phrase } from "./gd_chime/gd_chime.js?v=d7cf58a18c7c";
+import { OPENS_BET } from "./card.js?v=d7cf58a18c7c";
+import { ageSaid, bandStyle, credits, nameSaid, placeSaid, runnersOf, square, stableSaid, stakesSaid, winSaid } from "./parts.js?v=d7cf58a18c7c";
+import { ordinal } from "./rules.js?v=d7cf58a18c7c";
+import { stageLink } from "./course.js?v=d7cf58a18c7c";
 
 export const LIZARD = "lizard";
 export const GOES_EARLIER = "goes_to_the_runner_before";
@@ -59,18 +59,22 @@ export function describeLizard(ui, play, { betPopUp }) {
     cell("Knocks", held.map((s) => (s?.knockedOthers == null ? "–" : String(s.knockedOthers))), "Knocks"),
     ui.surface("Cell Sprints", [sprintMap(ui, held.map((s) => s?.sprintMap ?? []))]),
   ]);
-  const heading = (words, style = "") => ui.text(Phrase.of(words), `Head ${style}`);
+  // a column head wraps onto a second line where its column is too narrow for it, never cut ("P-Num (age)" on a desk)
+  const heading = (words, style = "") => ui.text(Phrase.of(words), `Head ${style}`).wraps();
   return ui.screen(LIZARD, [
     ui.surface("LizardStrip", [
       ui.row([
-        ui.when(neighbour(-1), ui.pressable(GOES_EARLIER, neighbour(-1).map((l) => ({ parameter: l })), [ui.text("‹", "Arrow")], "Pressable ArrowButton").goesTo(LIZARD)),
+        ui.when(neighbour(-1), ui.pressable(GOES_EARLIER, neighbour(-1).map((l) => ({ parameter: l })), [ui.text(ui.words(GOES_EARLIER), "Said")], "Pressable ArrowButton Earlier").goesTo(LIZARD)),
         square(ui, row.map((r) => r?.number ?? 0), "Large"),
         ui.column([
           ui.text(ui.bound(() => (row.read() ? nameSaid(row.read()) : form.read()?.name ?? nameSaid({ lizard: lizard.read() }))), "LizardNameLarge"),
+          // its age and stable; on an upright phone its stable alone, whole on one line, the panel no taller
+          // (the coordinator, 24 Dec, option (a) for the sweep's fix 2: "2.5 years old · G…" was cut)
           ui.text(ui.bound(() => [ageSaid(row.read()?.age ?? form.read()?.age ?? null), stableSaid(row.read()?.stable ?? form.read()?.stable ?? null)]
-            .filter((w) => w !== "").reduce((all, w, at) => (at ? Phrase.joined([all, " · ", w]) : w), "")), "Quiet").hidesEmpty(),
+            .filter((w) => w !== "").reduce((all, w, at) => (at ? Phrase.joined([all, " · ", w]) : w), "")), "Quiet Wide").hidesEmpty(),
+          ui.text(ui.bound(() => stableSaid(row.read()?.stable ?? form.read()?.stable ?? null)), "Quiet Narrow").hidesEmpty(),
         ]).grow(),
-        ui.when(neighbour(1), ui.pressable(GOES_LATER, neighbour(1).map((l) => ({ parameter: l })), [ui.text("›", "Arrow")], "Pressable ArrowButton").goesTo(LIZARD)),
+        ui.when(neighbour(1), ui.pressable(GOES_LATER, neighbour(1).map((l) => ({ parameter: l })), [ui.text(ui.words(GOES_LATER), "Said")], "Pressable ArrowButton Later").goesTo(LIZARD)),
       ], "StripTop"),
       ui.when(row, ui.row([
         ui.column([ui.text(Phrase.of("Win"), "Engraving"), ui.text(row.map(winSaid), "Price")], "Book"),

@@ -4,13 +4,13 @@
 // colours the shaded figures wear: a class per band of the scale chosen,
 // and per runner's number, written again whenever the scale changes.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
-import { DEFAULT_SCALE, SCALES, inkOn, runnerColour, samples, shade } from "./colours.js?v=24106f4dc7e7";
-import { safeStorage } from "./auth.js?v=24106f4dc7e7";
-import { ASKS_TO_DELETE, DELETES_ACCOUNT, KEEPS_ACCOUNT, KEEPS_GUEST, SIGNS_OUT, WANTS_GOOGLE_SIGN_IN } from "./play.js?v=24106f4dc7e7";
-import { CONFIG } from "./config.js?v=24106f4dc7e7";
-import { describeJoining } from "./joining.js?v=24106f4dc7e7";
-import { describeNewsSettings } from "./news.js?v=24106f4dc7e7";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=d7cf58a18c7c";
+import { DEFAULT_SCALE, SCALES, readable, runnerColour, samples, shade } from "./colours.js?v=d7cf58a18c7c";
+import { safeStorage } from "./auth.js?v=d7cf58a18c7c";
+import { ASKS_TO_DELETE, DELETES_ACCOUNT, KEEPS_ACCOUNT, KEEPS_GUEST, SIGNS_OUT, WANTS_GOOGLE_SIGN_IN } from "./play.js?v=d7cf58a18c7c";
+import { CONFIG } from "./config.js?v=d7cf58a18c7c";
+import { describeJoining } from "./joining.js?v=d7cf58a18c7c";
+import { describeNewsSettings } from "./news.js?v=d7cf58a18c7c";
 
 export const SETTINGS = "settings";
 export const PICKS_SCALE = "picks_a_colour_scale";
@@ -138,12 +138,13 @@ export function describeSettings(ui, settings, play, joining, news) {
 export function colourSheet(scale) {
   const rules = [];
   for (let band = 0; band < 100; band++) {
-    const ground = shade(scale, band / 99);
-    rules.push(`#app .Band${band} { background: ${ground}; color: ${inkOn(ground)}; }`);
+    // the ground moved, if at all, as little as it takes for its words to read at 4.5:1 (colours.js readable)
+    const { ground, ink } = readable(shade(scale, band / 99));
+    rules.push(`#app .Band${band} { background: ${ground}; color: ${ink}; }`);
   }
   for (let number = 1; number <= 10; number++) {
-    const ground = runnerColour(number);
-    rules.push(`#app .Runner${number} { background: ${ground}; color: ${inkOn(ground)}; }`);
+    const { ground, ink } = readable(runnerColour(number));
+    rules.push(`#app .Runner${number} { background: ${ground}; color: ${ink}; }`);
   }
   for (const key of Object.keys(SCALES)) samples(key).forEach((colour, at) => rules.push(`#app .Sample${at}.${key} { background: ${colour}; }`));
   return rules.join("\n");

@@ -5,7 +5,7 @@
 // along the course and y up; a course may double back, so nothing here
 // assumes it runs left to right.
 
-import { parseToml } from "./toml.js?v=24106f4dc7e7";
+import { parseToml } from "./toml.js?v=d7cf58a18c7c";
 
 export const SURFACES = Object.freeze({
   hard_rock: { label: "Rock", colour: "#9EA1B3" },
@@ -92,6 +92,22 @@ export function metreStep(length) {
   return [1, 2, 5, 10].map((m) => m * ten).find((step) => step >= rough) ?? ten * 10;
 }
 
+/**
+ * Where a ground's name is drawn: the middle of its stretch, or, where an obstacle stands there, the nearest place along
+ * the stretch clear of every obstacle (the coordinator, 24 Dec: "Mud" was struck through); null where none is clear.
+ * `obstacles` are [left, right, top, bottom] as drawn; the name's baseline is at `base`, 11 px high.
+ */
+export function nameClear(label, x0, x1, base, obstacles) {
+  const half = (label.length * 7) / 2;
+  const rising = obstacles.filter(([, , top, bottom]) => top < base && bottom > base - 12);
+  const clear = (c) => rising.every(([l, r]) => c + half <= l - 2 || c - half >= r + 2);
+  const middle = (x0 + x1) / 2;
+  const tries = [middle, ...rising.flatMap(([l, r]) => [l - 2 - half, r + 2 + half])]
+    .filter((c) => c - half >= x0 && c + half <= x1)
+    .sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle));
+  return tries.find(clear) ?? null;
+}
+
 const escapeXml = (words) => String(words).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]);
 
 /**
@@ -118,7 +134,8 @@ export function drawStageMap(stage, { width = 960, height = 300, ink = "#e9e3d2"
     const { label, colour } = surfaceOf(s.surface);
     const [x0, x1, at] = [x(s.xStart), x(s.xEnd), y(s.y)];
     parts.push(`<rect x="${x0.toFixed(1)}" y="${(at - thick / 2).toFixed(1)}" width="${Math.max(1, x1 - x0).toFixed(1)}" height="${thick}" fill="${colour}"><title>${escapeXml(label)}</title></rect>`);
-    if (x1 - x0 > label.length * 7 + 8) parts.push(`<text x="${((x0 + x1) / 2).toFixed(1)}" y="${(at - thick).toFixed(1)}" fill="${soft}" font-size="11" text-anchor="middle">${escapeXml(label)}</text>`);
+    const named = x1 - x0 > label.length * 7 + 8 ? nameClear(label, x0, x1, at - thick, stage.obstacles.map((o) => [x(o.xStart), Math.max(x(o.xStart) + 2, x(o.xEnd)), y(o.top), y(o.bottom)])) : null;
+    if (named !== null) parts.push(`<text x="${named.toFixed(1)}" y="${(at - thick).toFixed(1)}" fill="${soft}" font-size="11" text-anchor="middle">${escapeXml(label)}</text>`);
   }
   for (const o of stage.obstacles) {
     const [x0, x1, top, bottom] = [x(o.xStart), x(o.xEnd), y(o.top), y(o.bottom)];
