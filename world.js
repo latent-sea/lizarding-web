@@ -11,7 +11,7 @@
 //   lizarding_live that lizarding.com draws), asked every two minutes while
 //   playing. Nothing is shown while nobody is live.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
 
 export const AIMS_MAKE = "aims_to_make_a_league";
 export const AIMS_ENTER = "aims_to_enter_a_league";

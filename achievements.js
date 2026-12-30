@@ -7,8 +7,8 @@
 // many, and the day it was earned (UTC) - searched, sorted, and filtered to
 // all, earned or to earn. Fetched as the page opens, and by its Refresh.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { ANSWERED } from "./wire.js?v=fc66ccdc8ed9";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { ANSWERED } from "./wire.js?v=24106f4dc7e7";
 
 export const ACHIEVEMENTS = "achievements";
 export const TYPES_SEARCH = "types_a_search";

@@ -8,12 +8,12 @@
 // The door's actions here are the connection's: choosing the name, taking
 // the game back from another device, starting again as a new guest.
 
-import { CONFIG } from "./config.js?v=fc66ccdc8ed9";
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { Game, OutOfOrder } from "./game.js?v=fc66ccdc8ed9";
-import { ANSWERED, Malformed, SHOWN, followAnswered, frame } from "./wire.js?v=fc66ccdc8ed9";
-import { nameProblem } from "./rules.js?v=fc66ccdc8ed9";
-import { readStage } from "./stage.js?v=fc66ccdc8ed9";
+import { CONFIG } from "./config.js?v=24106f4dc7e7";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { Game, OutOfOrder } from "./game.js?v=24106f4dc7e7";
+import { ANSWERED, Malformed, SHOWN, followAnswered, frame } from "./wire.js?v=24106f4dc7e7";
+import { nameProblem } from "./rules.js?v=24106f4dc7e7";
+import { readStage } from "./stage.js?v=24106f4dc7e7";
 
 export const TYPES_NAME = "types_a_name";
 export const CHOOSES_NAME = "chooses_this_name";
@@ -153,7 +153,8 @@ export class Play extends Controller {
   // --- reading ---
 
   /** The open card, or null. */
-  openCard() { return this.game.read()?.openCard() ?? null; }
+  /** The card on show: the soonest whose betting is open, else the soonest still to run (betting ahead, B21). */
+  openCard() { return this.game.read()?.openCard(this.now.read()) ?? null; }
 
   /** The field of a race, once it has come. */
   fieldOf(race) { return this.fields.read().get(race) ?? null; }

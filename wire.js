@@ -9,7 +9,7 @@
 // client does not read is handed back as { ignored } rather than refused:
 // other game modes share the socket.
 
-import { Malformed, Reader, Writer } from "./bytes.js?v=fc66ccdc8ed9";
+import { Malformed, Reader, Writer } from "./bytes.js?v=24106f4dc7e7";
 
 export { Malformed };
 
@@ -52,7 +52,7 @@ export function intent(call, kind, payload) {
 
 /** Each intent's payload, by kind (section 5). */
 export const PAYLOAD = Object.freeze({
-  bet: ({ race, lizard, book, stake }) => new Writer().u64(race).u64(lizard).u8(book).u64(stake).bytes(),
+  bet: ({ race, lizard, book, stake, key }) => new Writer().u64(race).u64(lizard).u8(book).u64(stake).raw(key).bytes(), // its key: bet_keys.js
   "show tables": () => new Uint8Array(0),
   "make league": ({ name, startsAt, endsAt }) => new Writer().text(name).i64(startsAt).i64(endsAt).bytes(),
   "enter league": ({ code }) => new Writer().text(code).bytes(),
@@ -88,6 +88,8 @@ export const FACTS = Object.freeze({
     return { race, seed, order };
   },
   forget: (r) => ({ race: r.num("the race forgotten") }),
+  // betting ahead (T-742): a bet taken back before its race's betting closed, dropped as if never placed
+  "taken back": (r) => ({ race: r.num("the bet's race"), number: r.u32("its number"), seat: r.num("its seat") }),
   league: (r) => ({
     id: r.num("a league's id"), name: r.text("its name"), code: r.text("its code"),
     startsAt: r.time("when it starts"), endsAt: r.time("when it ends"), everyone: r.bool("whether it is everyone's"),

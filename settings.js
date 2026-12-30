@@ -4,13 +4,13 @@
 // colours the shaded figures wear: a class per band of the scale chosen,
 // and per runner's number, written again whenever the scale changes.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { DEFAULT_SCALE, SCALES, inkOn, runnerColour, samples, shade } from "./colours.js?v=fc66ccdc8ed9";
-import { safeStorage } from "./auth.js?v=fc66ccdc8ed9";
-import { ASKS_TO_DELETE, DELETES_ACCOUNT, KEEPS_ACCOUNT, KEEPS_GUEST, SIGNS_OUT, WANTS_GOOGLE_SIGN_IN } from "./play.js?v=fc66ccdc8ed9";
-import { CONFIG } from "./config.js?v=fc66ccdc8ed9";
-import { describeJoining } from "./joining.js?v=fc66ccdc8ed9";
-import { describeNewsSettings } from "./news.js?v=fc66ccdc8ed9";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { DEFAULT_SCALE, SCALES, inkOn, runnerColour, samples, shade } from "./colours.js?v=24106f4dc7e7";
+import { safeStorage } from "./auth.js?v=24106f4dc7e7";
+import { ASKS_TO_DELETE, DELETES_ACCOUNT, KEEPS_ACCOUNT, KEEPS_GUEST, SIGNS_OUT, WANTS_GOOGLE_SIGN_IN } from "./play.js?v=24106f4dc7e7";
+import { CONFIG } from "./config.js?v=24106f4dc7e7";
+import { describeJoining } from "./joining.js?v=24106f4dc7e7";
+import { describeNewsSettings } from "./news.js?v=24106f4dc7e7";
 
 export const SETTINGS = "settings";
 export const PICKS_SCALE = "picks_a_colour_scale";

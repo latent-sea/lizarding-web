@@ -5,8 +5,8 @@
 // Striking an address nobody has hung is quiet by design: the screen that
 // asked may have closed before the answer came.
 
-import { Bell } from "./bell.js?v=fc66ccdc8ed9";
-import { Reads } from "./reads.js?v=fc66ccdc8ed9";
+import { Bell } from "./bell.js?v=24106f4dc7e7";
+import { Reads } from "./reads.js?v=24106f4dc7e7";
 
 export const GLOBAL = "global";
 

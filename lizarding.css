@@ -207,6 +207,8 @@ html, body { margin: 0; background: #08070f; }
 
 /* the race */
 #app .RaceTop { gap: 10px; }
+#app .RaceTitle { flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+#app .RaceTitle .RaceStage { min-width: 0; overflow-wrap: anywhere; }
 #app .chime-surface.RaceView { padding: 0; border: 2px solid var(--brass); border-radius: 10px; overflow: hidden; }
 #app .RaceCanvas { display: block; width: 100%; height: min(62vh, max(240px, 50vw)); }
 

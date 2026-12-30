@@ -10,6 +10,8 @@
 
 export class OutOfOrder extends Error {}
 
+const soonest = (card, than) => card.runsAt < than.runsAt || (card.runsAt === than.runsAt && card.race < than.race);
+
 export class Game {
   constructor(starting) {
     this.reached = starting.reached;
@@ -61,6 +63,13 @@ export class Game {
       case "card": this.cards.set(fact.race, fact); moved.cards = true; break;
       case "bet": if (fact.seat === this.seat) { this._bet(fact); moved.bets = true; } break;
       case "result": this.results.set(fact.race, fact); moved.results.push(fact.race); moved.cards = true; break;
+      case "taken back":
+        if (fact.seat === this.seat) {
+          const left = this.betsOn(fact.race).filter((bet) => bet.number !== fact.number);
+          if (left.length) this.bets.set(fact.race, left); else this.bets.delete(fact.race);
+          moved.bets = true;
+        }
+        break;
       case "forget":
         this.cards.delete(fact.race); this.results.delete(fact.race); this.bets.delete(fact.race);
         moved.cards = true; moved.bets = true; break;
@@ -80,17 +89,34 @@ export class Game {
     }
   }
 
-  /** The open card: the newest with no result, or null. */
-  openCard() {
-    let open = null;
-    for (const card of this.cards.values()) if (!this.results.has(card.race) && (!open || card.race > open.race)) open = card;
-    return open;
+  /**
+   * The open card: the soonest with no result, or null. Betting ahead (T-742): several cards wait at once, about an
+   * hour's worth; the soonest is the one counted down, bet on and watched. A race that overruns keeps the next waiting.
+   */
+  openCard(now = null) {
+    let open = null, betting = null;
+    for (const card of this.cards.values()) {
+      if (this.results.has(card.race)) continue;
+      if (!open || soonest(card, open)) open = card;
+      // given the time: a race that has started (its betting closed, its result to come) gives way to the next (B21)
+      if (now !== null && card.runsAt > now && (!betting || soonest(card, betting))) betting = card;
+    }
+    return betting ?? open;
   }
 
-  /** The race with the highest number that has a result, or null. */
-  lastRace() {
+  /** A race cancelled (its time passed while the server was down): a result with no finishing order; its stakes given back. */
+  cancelled(race) {
+    const result = this.results.get(race);
+    return !!result && result.order.length === 0;
+  }
+
+  /** The race with the highest number that has a result, or null; with { cancelled: true }, a cancelled one counts too. */
+  lastRace({ cancelled = false } = {}) {
     let last = null;
-    for (const race of this.results.keys()) if (this.cards.has(race) && (last === null || race > last)) last = race;
+    for (const race of this.results.keys()) {
+      if (!this.cards.has(race) || (!cancelled && this.cancelled(race))) continue;
+      if (last === null || race > last) last = race;
+    }
     return last;
   }
 

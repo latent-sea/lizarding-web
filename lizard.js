@@ -4,11 +4,11 @@
 // races, newest first, its P-Nums shaded, its sprint map drawn, and its
 // career under it. Results only: never its genes or its body.
 
-import { Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { OPENS_BET } from "./card.js?v=fc66ccdc8ed9";
-import { ageSaid, bandStyle, credits, nameSaid, placeSaid, runnersOf, square, stableSaid, stakesSaid, winSaid } from "./parts.js?v=fc66ccdc8ed9";
-import { ordinal } from "./rules.js?v=fc66ccdc8ed9";
-import { stageLink } from "./course.js?v=fc66ccdc8ed9";
+import { Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { OPENS_BET } from "./card.js?v=24106f4dc7e7";
+import { ageSaid, bandStyle, credits, nameSaid, placeSaid, runnersOf, square, stableSaid, stakesSaid, winSaid } from "./parts.js?v=24106f4dc7e7";
+import { ordinal } from "./rules.js?v=24106f4dc7e7";
+import { stageLink } from "./course.js?v=24106f4dc7e7";
 
 export const LIZARD = "lizard";
 export const GOES_EARLIER = "goes_to_the_runner_before";

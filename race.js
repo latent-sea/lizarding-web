@@ -14,13 +14,13 @@
 // field and the player's bets - since the game lets go of races older than
 // the last.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { readTelemetry, secondsAt } from "./telemetry.js?v=fc66ccdc8ed9";
-import { paid, ordinal, leagueOrder, leagueTitle, leaguePlaceSaid } from "./rules.js?v=fc66ccdc8ed9";
-import { LEAGUES, SELECTS } from "./leagues.js?v=fc66ccdc8ed9";
-import { credits, square } from "./parts.js?v=fc66ccdc8ed9";
-import { sprintMap } from "./lizard.js?v=fc66ccdc8ed9";
-import { CARD } from "./card.js?v=fc66ccdc8ed9";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { readTelemetry, secondsAt } from "./telemetry.js?v=24106f4dc7e7";
+import { paid, ordinal, leagueOrder, leagueTitle, leaguePlaceSaid } from "./rules.js?v=24106f4dc7e7";
+import { LEAGUES, SELECTS } from "./leagues.js?v=24106f4dc7e7";
+import { credits, square } from "./parts.js?v=24106f4dc7e7";
+import { sprintMap } from "./lizard.js?v=24106f4dc7e7";
+import { CARD } from "./card.js?v=24106f4dc7e7";
 
 export const RACE = "race";
 export const RESULT = "result";
@@ -202,8 +202,11 @@ export function describeRace(ui, play, watching, info = null) {
   const stageName = watched.map((w) => w?.field?.course.name || "");
   return ui.screen(RACE, [
     ui.row([
-      ui.text(ui.bound(() => (watched.read() ? Phrase.with("Race %d", [watched.read().race]) : "")), "Engraving"),
-      ui.text(stageName, "Words").grow(),
+      // the race and its stage, whole: the name goes under the number where the line is too short for both (a 360 px phone)
+      ui.row([
+        ui.text(ui.bound(() => (watched.read() ? Phrase.with("Race %d", [watched.read().race]) : "")), "Engraving"),
+        ui.text(stageName, "Words RaceStage").wraps(),
+      ], "RaceTitle").grow(),
       ...(info ? [info] : []),
       ui.button(SKIPS, { style: "Pressable" }),
     ], "RaceTop"),
@@ -252,6 +255,7 @@ export function describeLeaguePlaces(ui, play) {
 export function describeResult(ui, play, watching, { worldwide = null } = {}) {
   const rows = ui.bound(() => watching.rows());
   const watched = watching.watched;
+  const cancelled = ui.bound(() => { const w = watched.read(); return !!w && !!play.game.read()?.cancelled(w.race); });
   const winner = rows.map((list) => list[0] ?? null);
   const everyone = ui.bound(() => { const s = play.stakes.read(); return s && s.race === watched.read()?.race ? s : null; });
   const paidSaid = (bet) => {
@@ -288,7 +292,8 @@ export function describeResult(ui, play, watching, { worldwide = null } = {}) {
   ]);
   return ui.screen(RESULT, [
     // Continue at the top, beside the title: back to the card without scrolling past the field
-    ui.row([ui.text(Phrase.of("Race finished"), "Title").grow(), ui.button(CONTINUES, { goes_to: CARD })], "ResultHead"),
+    ui.row([ui.text(cancelled.map((c) => (c ? Phrase.of("Race cancelled") : Phrase.of("Race finished"))), "Title").grow(), ui.button(CONTINUES, { goes_to: CARD })], "ResultHead"),
+    ui.text(cancelled.map((c) => (c ? Phrase.of("The server was down when this race was due, so it didn't run. Every stake on it was given back.") : "")), "Words").wraps().hidesEmpty(),
     describeLeaguePlaces(ui, play),
     ...(worldwide ? [worldwide] : []),
     ui.text(watched.map((w) => w?.field?.course.name || (w ? Phrase.with("Race %d", [w.race]) : "")), "Words"),
@@ -298,12 +303,16 @@ export function describeResult(ui, play, watching, { worldwide = null } = {}) {
   ]);
 }
 
-/** The last race that ran, if the player had bets on it: { race, staked, paid }, else null. */
+/**
+ * The last race settled, if the player had bets on it: { race, staked, paid }, else null; a cancelled one is
+ * { race, staked, cancelled: true }, its stakes given back - never paid from its empty order.
+ */
 export function lastRaceOf(game) {
-  const race = game?.lastRace();
+  const race = game?.lastRace({ cancelled: true });
   if (race === null || race === undefined) return null;
   const bets = game.betsOn(race);
   if (!bets.length) return null;
+  if (game.cancelled(race)) return { race, staked: bets.reduce((sum, bet) => sum + bet.stake, 0), cancelled: true };
   const card = game.cards.get(race);
   const order = game.results.get(race)?.order ?? [];
   const staked = bets.reduce((sum, bet) => sum + bet.stake, 0);

@@ -5,10 +5,10 @@
 // they are further down; and making a friends' league, entering one by its
 // code, leaving one, and copying its code for a friend.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { ANSWERED } from "./wire.js?v=fc66ccdc8ed9";
-import { UNITS, leagueOrder, leagueTitle, scoreSaid, timeLeft } from "./rules.js?v=fc66ccdc8ed9";
-import { SCORE_SAID } from "./world.js?v=fc66ccdc8ed9";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { ANSWERED } from "./wire.js?v=24106f4dc7e7";
+import { UNITS, leagueOrder, leagueTitle, scoreSaid, timeLeft } from "./rules.js?v=24106f4dc7e7";
+import { SCORE_SAID } from "./world.js?v=24106f4dc7e7";
 
 export const LEAGUES = "leagues";
 export const REFRESHES = "refreshes_the_tables";

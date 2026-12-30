@@ -13,8 +13,8 @@
 //
 // Nothing dispatches while any bell sounds (commands.js asks isStriking).
 
-import { Belfry, GLOBAL } from "./belfry.js?v=fc66ccdc8ed9";
-import { Reads } from "./reads.js?v=fc66ccdc8ed9";
+import { Belfry, GLOBAL } from "./belfry.js?v=24106f4dc7e7";
+import { Reads } from "./reads.js?v=24106f4dc7e7";
 
 const LISTENED = "";
 

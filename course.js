@@ -10,10 +10,10 @@
 // only, so another is read from the game's own definitions as copied into
 // stages/ (tooling/sync_lizarding_stages.py), fetched as it is first opened.
 
-import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { readStage, summary } from "./stage.js?v=fc66ccdc8ed9";
+import { Controller, Phrase } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { readStage, summary } from "./stage.js?v=24106f4dc7e7";
 // the app's press on a stage's name (stage_glass.gd's OPENS) is the nav's own: goes_to_the_stage
-import { GOES_STAGE, stageOf } from "./nav.js?v=fc66ccdc8ed9";
+import { GOES_STAGE, stageOf } from "./nav.js?v=24106f4dc7e7";
 
 export const STAGE = "stage";
 

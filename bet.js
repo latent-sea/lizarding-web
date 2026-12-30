@@ -6,13 +6,14 @@
 // tried again, on whichever card is open then. Accepted, the pop-up closes.
 // There is no taking a bet back.
 
-import { Controller, Phrase, Ui } from "./gd_chime/gd_chime.js?v=fc66ccdc8ed9";
-import { ANSWERED, BOOK } from "./wire.js?v=fc66ccdc8ed9";
-import { LEAST_STAKE, POINTS, SHARES, countdownSaid, ordinal, placeReturns, shareOf, winReturns } from "./rules.js?v=fc66ccdc8ed9";
-import { countdown } from "./nav.js?v=fc66ccdc8ed9";
-import { credits, nameSaid, runnersOf, square } from "./parts.js?v=fc66ccdc8ed9";
-import { OPENS_BET } from "./card.js?v=fc66ccdc8ed9";
-import { LOST } from "./connection.js?v=fc66ccdc8ed9";
+import { Controller, Phrase, Ui } from "./gd_chime/gd_chime.js?v=24106f4dc7e7";
+import { ANSWERED, BOOK } from "./wire.js?v=24106f4dc7e7";
+import { LEAST_STAKE, POINTS, SHARES, countdownSaid, ordinal, placeReturns, shareOf, winReturns } from "./rules.js?v=24106f4dc7e7";
+import { countdown } from "./nav.js?v=24106f4dc7e7";
+import { BetKeys } from "./bet_keys.js?v=24106f4dc7e7";
+import { credits, nameSaid, runnersOf, square } from "./parts.js?v=24106f4dc7e7";
+import { OPENS_BET } from "./card.js?v=24106f4dc7e7";
+import { LOST } from "./connection.js?v=24106f4dc7e7";
 
 /** How long a bet whose answer was lost waits for the game to be back, to see whether it went through. */
 export const LOST_WAIT_MS = 30_000;
@@ -21,6 +22,8 @@ const LOST_LOOK_MS = 250;
 export const PICKS_BOOK = "picks_a_book";
 export const TYPES_STAKE = "types_a_stake";
 export const PICKS_SHARE = "stakes_a_share";
+// the app's words for a race whose betting has closed (bet_slip.gd, T-788): one wording
+const CLOSED = "Betting on this race has closed";
 export const PLACES_BETS = "places_the_bets";
 export const TRIES_AGAIN = "tries_the_bet_again";
 
@@ -44,9 +47,15 @@ export class Betting extends Controller {
     this.book = this.value("win");
     this.stakes = this.value({ win: "", place: "" });
     this.sending = this.value(false);
+    // betting ahead (B21): the race a bet is on while it is on its way, and the races a bet was accepted on, so a race
+    // starting meanwhile waits for it, and counts it, before deciding whether it takes the page
+    this.sendingOn = this.value(null);
+    this._backed = new Set();
     this.said = this.value(""); // the game's words on the last bet, or the client's on a lost one
-    this.failed = this.value(null); // { book, stake }: a bet that failed, to be tried again
+    this.failed = this.value(null); // { book, stake, race }: a bet that failed, to be tried again on its own race
     this.close = () => {}; // set by the site: the pop-up closed
+    this._keys = new BetKeys(); // kept as the pop-up closes: a bet that didn't go through may be made again later
+    this.follow("sees_bets_placed", () => { if (this.play.game.read()) this._keys.seen((asked) => this._matching(asked)); });
     this._made = 0; // which making-up this is: a bet answered after the pop-up was let go changes nothing
   }
 
@@ -69,9 +78,17 @@ export class Betting extends Controller {
     return BOOKS.filter((book) => stakes[book].trim() !== "").map((book) => ({ book, stake: stakes[book].trim() }));
   }
 
-  /** Why these bets can't be sent, in the client's words, or null. */
-  problem(bets) {
-    const card = this.play.openCard();
+  /** Whether betting on a race has closed: its time has come, or it has gone (the app's words when it has, CLOSED). */
+  _closed(race) {
+    const card = this.play.game._held?.cards.get(race);
+    const now = this.play._clock ? this.play._clock() : Date.now();
+    return !card || this.play.game._held.results.has(race) || now >= card.runsAt;
+  }
+
+  /** Why these bets can't be sent, in the client's words, or null; `race`, for a bet tried again on its own race. */
+  problem(bets, race = null) {
+    if (race !== null && this._closed(race)) return Phrase.of(CLOSED);
+    const card = race !== null ? this.play.game.read()?.cards.get(race) ?? null : this.play.openCard();
     if (!card) return Phrase.of("No race is open");
     const lizard = this.lizard.read();
     if (!card.runners.some((r) => r.lizard === lizard)) return Phrase.with("Lizard %d is not running in race %d", [lizard ?? 0, card.race]);
@@ -93,7 +110,7 @@ export class Betting extends Controller {
     if (action === TRIES_AGAIN) {
       if (this.sending.read()) return Phrase.of("Placing the bet…");
       const failed = this.failed.read();
-      return failed ? this.problem([failed]) : Phrase.of("Nothing failed");
+      return failed ? this.problem([failed], failed.race) : Phrase.of("Nothing failed");
     }
     if (action === PICKS_SHARE && !this.play.game.read()) return Phrase.of("The balance isn't known yet");
     return null;
@@ -105,7 +122,7 @@ export class Betting extends Controller {
     else if (action === TYPES_STAKE) this._stake(this.book._held, payload.line ?? "");
     else if (action === PICKS_SHARE) this._stake(this.book._held, String(shareOf(this.play.game._held.balance, payload.percent)));
     else if (action === PLACES_BETS) this._send(this.made());
-    else if (action === TRIES_AGAIN) this._send([this.failed._held]);
+    else if (action === TRIES_AGAIN) { const failed = this.failed._held; if (failed && !this.problem([failed], failed.race)) this._send([failed], failed.race); }
     return null;
   }
 
@@ -133,28 +150,40 @@ export class Betting extends Controller {
   }
 
   /** Each bet sent in turn, win first, the next only once the last was accepted. */
-  async _send(bets) {
+  async _send(bets, on = null) {
     const making = this._made;
     const lizard = this.lizard._held;
+    // the race fixed as Place is pressed (or a bet tried again, its own): every part goes on it or not at all, never on
+    // a race the player didn't choose (betting ahead: the open card moves on as a race starts; the app's T-788)
+    const race = on ?? this.play.openCard()?.race ?? null;
     this.sending.setValue(true);
     this.said.setValue("");
     this.failed.setValue(null);
-    for (const bet of bets) {
-      // the card open now: a bet tried again goes on the race open then
-      const card = this.play.openCard();
-      if (!card) { this.said.setValue(Phrase.of("No race is open")); break; }
-      const asked = { race: card.race, lizard, book: BOOK[bet.book.toUpperCase()], stake: Number(bet.stake) };
+    for (const [at, bet] of bets.entries()) {
+      if (race === null) { this.said.setValue(Phrase.of("No race is open")); break; }
+      if (this._closed(race)) {
+        this.book.setValue(bet.book);
+        const words = at > 0 && bet.book === "place" ? Phrase.with("The place bet was not sent: %s", [CLOSED]) : Phrase.of(CLOSED);
+        this.said.setValue(words);
+        // as a notice too, as the app tells it: the race it was on takes the page now, and the pop-up with it
+        this.play.notice(words);
+        break;
+      }
+      const asked = { race, lizard, book: BOOK[bet.book.toUpperCase()], stake: Number(bet.stake) };
       const before = this._matching(asked);
-      const answer = await this.play.send("bet", asked);
-      if (making !== this._made) return;
+      this.sendingOn.setValue(asked.race);
+      const answer = await this.play.send("bet", { ...asked, key: this._keys.keyFor(asked, before) });
+      if (answer.kind === ANSWERED.ACCEPTED) { this._backed.add(asked.race); this._keys.placed(asked); }
+      if (making !== this._made) { this.sendingOn.setValue(null); return; }
       if (answer.kind === ANSWERED.ACCEPTED) { this._stake(bet.book, ""); continue; }
       // the answer lost with the connection (hardening: Try again then staked twice): the game, back, says whether
-      // the bet went through - one more like it among the seat's bets - before Try again is offered (a stopgap until the
-      // betting server takes an idempotency key)
+      // the bet went through - one more like it among the seat's bets - before Try again is offered. It may still be on
+      // its way: tried again, it goes under the same key, and is placed once (bet_keys.js)
       if (answer.kind === ANSWERED.FAILED && answer.reason === LOST) {
         this.said.setValue(Phrase.of("The connection dropped: checking whether the bet went through…"));
         const landed = await this._landed(asked, before);
-        if (making !== this._made) return;
+        if (landed === true) { this._backed.add(asked.race); this._keys.placed(asked); }
+        if (making !== this._made) { this.sendingOn.setValue(null); return; }
         if (landed === true) { this._stake(bet.book, ""); this.said.setValue(""); continue; }
         this.book.setValue(bet.book);
         if (landed === null) {
@@ -162,18 +191,22 @@ export class Betting extends Controller {
           break;
         }
         this.said.setValue(Phrase.of("The connection dropped and the bet didn't go through."));
-        this.failed.setValue(bet);
+        this.failed.setValue({ ...bet, race });
         break;
       }
       this.book.setValue(bet.book);
       this.said.setValue(answer.reason);
       if (answer.kind === ANSWERED.DECLINED) this.play.notice(answer.reason);
-      else this.failed.setValue(bet);
+      else this.failed.setValue({ ...bet, race });
       break;
     }
     this.sending.setValue(false);
+    this.sendingOn.setValue(null);
     if (!this.made().length && !this.said._held) this.close();
   }
+
+  /** Whether a bet of this page's was accepted on the race, its fact perhaps not here yet (B21). */
+  backs(race) { return this._backed.has(race); }
 }
 
 /** The pop-up: described once, opened by each runner's BET with its lizard. */
